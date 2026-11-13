@@ -36,14 +36,20 @@ const args = process.argv.slice(2)
 
 if (args.includes('--verify')) {
   let ok = true
+  const results: { lab: string; ok: boolean }[] = []
   for (const lab of labs) {
     const exercise = await check(lab, 'exercise')
     const solution = await check(lab, 'solution')
     const good = exercise.clean.passed && !exercise.catches && solution.clean.passed && solution.catches
     ok &&= good
+    results.push({ lab: lab.dir, ok: good })
     console.log(
       `${good ? 'ok  ' : 'FAIL'} ${lab.dir}  exercise misses the bug: ${!exercise.catches}, solution catches it: ${solution.catches}`,
     )
+  }
+  if (process.env.LABS_REPORT) {
+    const report = { passed: results.filter((r) => r.ok).length, total: results.length, results }
+    fs.writeFileSync(process.env.LABS_REPORT, JSON.stringify(report, null, 2))
   }
   process.exit(ok ? 0 : 1)
 }

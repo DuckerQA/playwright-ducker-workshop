@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Full run every 3 days, also when nothing changed: catches drift in browsers and dependencies
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -46,6 +50,12 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-results
+          path: test-results/results.json
+          retention-days: 14
 
   fault-injection:
     name: Fault injection and labs
@@ -60,8 +70,21 @@ jobs:
       - run: npm ci
       - run: cp .env.example .env
       - run: npm run fault-injection
+        env:
+          FI_REPORT: fault-injection.json
       # Every lab exercise must miss its bug and every solution must catch it
       - run: npm run labs:verify
+        if: ${{ !cancelled() }}
+        env:
+          LABS_REPORT: labs.json
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: fault-injection-results
+          path: |
+            fault-injection.json
+            labs.json
+          retention-days: 14
 
   secrets:
     name: Secret scan
@@ -73,3 +96,50 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Summary for the blog's /quality page: quality.json + history.json on the quality-data branch
+  quality:
+    name: Publish quality data
+    needs: [e2e, fault-injection]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Job level, because a step's `if` cannot read secrets or its own env
+    env:
+      DEPLOY_HOOK: ${{ secrets.BLOG_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          path: reports
+      - name: Check out the quality-data branch (created on the first run)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin quality-data:quality-data; then
+            git worktree add ../data quality-data
+          else
+            git worktree add --orphan -b quality-data ../data
+          fi
+      - run: >-
+          node scripts/quality-summary.ts
+          --results reports/e2e-results/results.json
+          --fi reports/fault-injection-results/fault-injection.json
+          --labs reports/fault-injection-results/labs.json
+          --out ../data
+      - name: Commit and push
+        working-directory: ../data
+        run: |
+          git add quality.json history.json
+          git commit -m "Quality data for ${GITHUB_SHA::7} (${{ github.event_name }})"
+          git push origin quality-data
+      # Rebuild the blog so /quality shows the new numbers (skipped until the secret is set)
+      - name: Trigger blog deploy
+        if: ${{ env.DEPLOY_HOOK != '' }}
+        run: curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null

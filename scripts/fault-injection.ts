@@ -7,6 +7,7 @@
 //   npm run fault-injection -- overlay      selected bugs
 //   FI_CONCURRENCY=2 npm run fault-injection
 
+import fs from 'node:fs'
 import os from 'node:os'
 import { BUGS, type BugId } from '../apps/ducker-shop/bugs.ts'
 import { runPlaywright } from './lib/run-playwright.ts'
@@ -42,6 +43,10 @@ await Promise.all(Array.from({ length: concurrency }, worker))
 
 const survived = rows.filter((r) => r.survived)
 console.log(`\n${rows.length - survived.length}/${rows.length} seeded bugs caught`)
+if (process.env.FI_REPORT) {
+  const report = { caught: rows.length - survived.length, total: rows.length, survived: survived.map((r) => r.id) }
+  fs.writeFileSync(process.env.FI_REPORT, JSON.stringify(report, null, 2))
+}
 if (survived.length) {
   console.error(`Not caught: ${survived.map((r) => r.id).join(', ')}. Those specs pass with the bug switched on.`)
   process.exit(1)

@@ -12,7 +12,13 @@ export default defineConfig({
   // A test that needed a retry on CI is reported as a failure, not hidden as "flaky"
   failOnFlakyTests: CI,
   reporter: CI
-    ? [['github'], ['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }]]
+    ? [
+        ['github'],
+        ['html', { open: 'never' }],
+        ['junit', { outputFile: 'test-results/junit.xml' }],
+        // Read by scripts/quality-summary.ts for the blog's /quality page
+        ['json', { outputFile: 'test-results/results.json' }],
+      ]
     : [['list'], ['html', { open: 'never' }]],
   captureGitInfo: { commit: true, diff: CI },
   use: {

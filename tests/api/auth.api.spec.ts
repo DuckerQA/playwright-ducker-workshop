@@ -30,9 +30,13 @@ test.describe('Auth API', { tag: '@api' }, () => {
     expect((await api.get('/api/auth/me')).status()).toBe(401)
   })
 
-  test('an inactive account cannot log in', async ({ newApiContext }) => {
+  test('an inactive account cannot log in', async ({ newApiContext, createUser }) => {
+    // Own account with a generated password: no credentials in the test code, no shared seed data
+    const user = await createUser({ status: 'inactive' })
     const api = await newApiContext()
-    const response = await api.post('/api/auth/login', { data: { email: 'john@test.com', password: 'quack-john-123' } })
+
+    const response = await api.post('/api/auth/login', { data: { email: user.email, password: user.password } })
+
     expect(response.status()).toBe(401)
   })
 
