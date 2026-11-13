@@ -1,0 +1,49 @@
+// Ducker Shop: a small, server-rendered demo shop for the workshop tests.
+// It works without client-side JavaScript; checkout and analytics add JS on top.
+//
+//   npm run shop                        clean app on http://localhost:3000
+//   BUGS=overlay,contrast npm run shop  with seeded bugs (see bugs.ts)
+
+import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import express, { type NextFunction, type Request, type Response } from 'express'
+import { bugs } from './bugs.ts'
+import { view } from './http.ts'
+import { api } from './routes/api.ts'
+import { pages } from './routes/pages.ts'
+import { graphql } from './routes/wave2-api.ts'
+import { wave2Pages } from './routes/wave2-pages.ts'
+import { attachStockSocket } from './ws.ts'
+import { messagePage } from './views/layout.ts'
+
+const port = Number(process.env.PORT ?? 3000)
+
+const app = express()
+app.disable('x-powered-by')
+app.use(express.urlencoded({ extended: false }))
+app.use(express.json())
+app.use(express.static(path.join(import.meta.dirname, 'public')))
+app.use('/api', api)
+app.use(graphql)
+app.use(pages)
+app.use(wave2Pages)
+
+app.use((req: Request, res: Response) => {
+  res.status(404).send(messagePage(view(req), 'Page not found', 'This page does not exist.'))
+})
+
+// Errors (including malformed JSON bodies) never expose internals, unless the error-leak bug is on
+app.use((error: Error & { status?: number; type?: string }, req: Request, res: Response, _next: NextFunction) => {
+  const status = error.status && error.status < 500 ? error.status : 500
+  const requestId = randomUUID()
+  if (status === 500) console.error(requestId, error)
+  const message =
+    error.type === 'entity.parse.failed' ? 'Malformed JSON body' : status === 500 ? 'Internal error' : 'Bad request'
+  res.status(status).json({ error: message, requestId, ...(bugs.has('error-leak') && { stack: error.stack }) })
+})
+
+const server = app.listen(port, () => {
+  console.log(`Ducker Shop on http://localhost:${port}${bugs.size ? ` with bugs: ${[...bugs].join(', ')}` : ''}`)
+})
+
+attachStockSocket(server)

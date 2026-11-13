@@ -1,0 +1,41 @@
+import { defineConfig, devices } from '@playwright/test'
+import { env } from './src/env'
+
+const CI = !!process.env.CI
+
+export default defineConfig({
+  testDir: './tests',
+  testIgnore: '**/__lint-selftest__/**',
+  fullyParallel: true,
+  forbidOnly: CI,
+  retries: CI ? 2 : 0,
+  // A test that needed a retry on CI is reported as a failure, not hidden as "flaky"
+  failOnFlakyTests: CI,
+  reporter: CI
+    ? [['github'], ['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }]]
+    : [['list'], ['html', { open: 'never' }]],
+  captureGitInfo: { commit: true, diff: CI },
+  use: {
+    baseURL: env.baseURL,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    actionTimeout: 10_000,
+  },
+  projects: [
+    { name: 'setup', testMatch: /setup\/.*\.setup\.ts/ },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+    // Other engines run only the @cross subset; the full suite on every engine rarely finds more
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'], grep: /@cross/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'], grep: /@cross/ },
+  ],
+  webServer: env.startShop
+    ? {
+        command: 'npm run shop',
+        url: `${env.baseURL}/api/health`,
+        // Never reuse a running shop when bugs are injected: it might be the clean one
+        reuseExistingServer: !CI && !process.env.BUGS,
+        // /api/test/* hooks (e.g. expiring a session) are on by default in the demo shop
+        env: { PORT: String(env.port) },
+      }
+    : undefined,
+})

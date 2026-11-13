@@ -1,0 +1,50 @@
+import { test, expect, type Locator } from '@fixtures'
+import { contrastRatio } from '@utils/contrast'
+
+// The text colour, and the first opaque background behind the element (walking up the tree).
+// Hard-coding either one makes the test silently wrong after a redesign.
+function colours(locator: Locator) {
+  return locator.evaluate((el) => {
+    const color = getComputedStyle(el).color
+    let node: Element | null = el
+    while (node) {
+      const background = getComputedStyle(node).backgroundColor
+      if (!/rgba\(.*,\s*0\)$|transparent/.test(background)) return { color, background }
+      node = node.parentElement
+    }
+    return { color, background: 'rgb(255, 255, 255)' }
+  })
+}
+
+test.describe('Colour contrast', { tag: '@a11y' }, () => {
+  test('AA (1.4.3): axe finds no contrast problems at rest', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveNoA11yViolations({ rules: ['color-contrast'] })
+  })
+
+  test('AAA (1.4.6): product descriptions reach 7:1', async ({ homePage }) => {
+    await homePage.goto()
+    const description = homePage.product('Debug Duck').root.getByText('Listens while you explain the bug.')
+    const { color, background } = await colours(description)
+
+    expect(contrastRatio(color, background), `${color} on ${background}`).toBeGreaterThanOrEqual(7)
+  })
+
+  // axe checks the resting state only. Hover, focus and active states need their own check.
+  test('AA on hover: buttons keep 4.5:1 when the pointer is over them', async ({ homePage }) => {
+    await homePage.goto()
+    const button = homePage.product('Classic Duck').addToCartButton
+    const resting = await colours(button)
+
+    await button.hover()
+    // Wait until the hover style has applied (and any transition has finished)
+    await expect(button).not.toHaveCSS('background-color', resting.background)
+    await expect(async () => {
+      const hovered = await colours(button)
+      expect(
+        contrastRatio(hovered.color, hovered.background),
+        `hover: ${hovered.color} on ${hovered.background}`,
+      ).toBeGreaterThanOrEqual(4.5)
+    }).toPass({ timeout: 2000 })
+  })
+})

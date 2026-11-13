@@ -1,0 +1,41 @@
+import { test as base } from '@playwright/test'
+import { AccountPage } from '@pages/AccountPage'
+import { AdminUsersPage } from '@pages/AdminUsersPage'
+import { CartPage } from '@pages/CartPage'
+import { CheckoutPage } from '@pages/CheckoutPage'
+import { DealsPage } from '@pages/DealsPage'
+import { HomePage } from '@pages/HomePage'
+import { LoginPage } from '@pages/LoginPage'
+import { OrderPage } from '@pages/OrderPage'
+import { RegisterPage } from '@pages/RegisterPage'
+import { SalaryPage } from '@pages/SalaryPage'
+import { stringsFor, type Strings } from '../locales'
+
+interface PageFixtures {
+  strings: Strings
+  homePage: HomePage
+  loginPage: LoginPage
+  cartPage: CartPage
+  accountPage: AccountPage
+  checkoutPage: CheckoutPage
+  orderPage: OrderPage
+  adminUsersPage: AdminUsersPage
+  dealsPage: DealsPage
+  registerPage: RegisterPage
+  salaryPage: SalaryPage
+}
+
+export const test = base.extend<PageFixtures>({
+  // UI strings follow the project's / test's `locale` option
+  strings: async ({ locale }, use) => use(stringsFor(locale)),
+  homePage: async ({ page, strings }, use) => use(new HomePage(page, strings)),
+  loginPage: async ({ page }, use) => use(new LoginPage(page)),
+  cartPage: async ({ page }, use) => use(new CartPage(page)),
+  accountPage: async ({ page }, use) => use(new AccountPage(page)),
+  checkoutPage: async ({ page }, use) => use(new CheckoutPage(page)),
+  orderPage: async ({ page }, use) => use(new OrderPage(page)),
+  adminUsersPage: async ({ page }, use) => use(new AdminUsersPage(page)),
+  dealsPage: async ({ page }, use) => use(new DealsPage(page)),
+  registerPage: async ({ page }, use) => use(new RegisterPage(page)),
+  salaryPage: async ({ page }, use) => use(new SalaryPage(page)),
+})

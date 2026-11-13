@@ -1,0 +1,120 @@
+import type { Product } from '../data.ts'
+import { esc, layout, money, type ViewContext } from './layout.ts'
+
+export interface CartLine {
+  product: Product
+  quantity: number
+}
+
+export function homePage(ctx: ViewContext, products: Product[], added?: Product) {
+  const { t } = ctx
+  const cards = products
+    .map((p) => {
+      const alt = ctx.bugs.has('alt-missing')
+        ? ''
+        : ` alt="${ctx.bugs.has('alt-filename') ? `${p.id}.svg` : esc(p.name)}"`
+      return `
+    <article class="product-card" aria-labelledby="product-${p.id}">
+      <div class="product-media" style="--tint: ${p.color}">
+        <img src="/img/${p.id}.svg"${alt} width="160" height="160">
+      </div>
+      <h2 id="product-${p.id}">${esc(p.name)}</h2>
+      <p>${esc(p.description)}</p>
+      <p class="price">${money(p.price)}</p>
+      <form method="post" action="/cart/add">
+        <input type="hidden" name="productId" value="${p.id}">
+        <button type="submit"${ctx.bugs.has('tabindex-positive') && p.id === 'astronaut' ? ' tabindex="1"' : ''}>${t.addToCart}</button>
+      </form>
+      <button type="button" class="secondary" data-quick-view="${p.id}" hidden>Quick view<span class="visually-hidden"> ${esc(p.name)}</span></button>
+      ${ctx.bugs.has('overlay') ? '<div class="promo-overlay"></div>' : ''}
+    </article>`
+    })
+    .join('')
+  return layout(
+    ctx,
+    t.products,
+    `    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Hand-picked for QA engineers</p>
+        <h1>${t.heroTitle}</h1>
+        <p class="lede">Explain the bug to a duck before you explain it to the team. Every duck ships with a free rubber-duck debugging session.</p>
+        <ul class="perks">
+          <li>Free standard shipping from $50</li>
+          <li>Delivery in 1 to 30 days, you pick the date</li>
+          <li>Sandbox cards for testing checkout</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="/img/debug.svg" alt="" width="200" height="200">
+        <img src="/img/classic.svg" alt="" width="260" height="260">
+        <img src="/img/pirate.svg" alt="" width="180" height="180">
+      </div>
+    </div>
+    <p role="status" class="status">${added ? esc(t.added(added.name)) : ''}</p>
+    <section class="product-grid" aria-label="${t.products}">${cards}
+    </section>
+    <div class="modal-backdrop" hidden></div>
+    <div id="quick-view" class="modal" role="dialog" aria-modal="true" aria-labelledby="quick-view-title" hidden>
+      <div class="product-media"><img id="quick-view-image" src="" alt="" width="160" height="160"></div>
+      <h2 id="quick-view-title"></h2>
+      <p id="quick-view-description"></p>
+      <p class="price" id="quick-view-price"></p>
+      <form method="post" action="/cart/add">
+        <input type="hidden" name="productId" id="quick-view-product">
+        <button type="submit">${t.addToCart}</button>
+      </form>
+      <button type="button" class="secondary" id="quick-view-close">Close</button>
+    </div>`,
+    `<script id="quick-view-data" type="application/json">${JSON.stringify({
+      bugs: [...ctx.bugs].filter((b) => b.startsWith('modal-')),
+      products: products.map(({ id, name, description, price }) => ({ id, name, description, price })),
+    })}</script>
+  <script src="/quick-view.js" defer></script>`,
+  )
+}
+
+export function cartPage(ctx: ViewContext, lines: CartLine[]) {
+  if (!lines.length) {
+    return layout(ctx, 'Cart', '    <h1>Your cart</h1>\n    <p>Your cart is empty.</p>')
+  }
+  const rows = lines
+    .map(
+      (l) => `
+        <tr>
+          <th scope="row">${esc(l.product.name)}</th>
+          <td>${l.quantity}</td>
+          <td>${money(l.product.price * l.quantity)}</td>
+        </tr>`,
+    )
+    .join('')
+  const total = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0)
+  return layout(
+    ctx,
+    'Cart',
+    `    <h1>Your cart</h1>
+    <table>
+      <caption class="visually-hidden">Cart items</caption>
+      <thead><tr><th scope="col">Product</th><th scope="col">Quantity</th><th scope="col">Subtotal</th></tr></thead>
+      <tbody>${rows}
+      </tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total</th><td data-testid="cart-total">${money(total)}</td></tr></tfoot>
+    </table>
+    <p><a class="button" href="/checkout">Proceed to checkout</a></p>`,
+  )
+}
+
+// A rubber duck floating on a ripple, coloured per product. Transparent: the card tints the background.
+export function productImage(product: Product) {
+  const c = product.color
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <ellipse cx="84" cy="136" rx="58" ry="7" fill="#13203a" opacity="0.08"/>
+  <path d="M26 104c0-22 22-34 52-34 18 0 30-10 30-22 14 2 26 18 26 36 0 28-24 50-58 50-28 0-50-12-50-30z" fill="${c}"/>
+  <circle cx="64" cy="54" r="27" fill="${c}"/>
+  <path d="M66 98c10 16 34 18 48 4" fill="none" stroke="#13203a" stroke-opacity="0.18" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="54" cy="44" rx="9" ry="6" fill="#fff" opacity="0.35"/>
+  <path d="M38 58c-12-2-22 2-26 8 8 4 18 5 27 1z" fill="#f08a24"/>
+  <circle cx="58" cy="50" r="4.5" fill="#13203a"/>
+  <circle cx="59.5" cy="48.5" r="1.4" fill="#fff"/>
+  <path d="M20 142c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" fill="none" stroke="#2f6fb5" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+</svg>`
+}

@@ -1,0 +1,222 @@
+import { randomUUID } from 'node:crypto'
+import { Router } from 'express'
+import { bugs } from '../bugs.ts'
+import { internalCredentials, products } from '../data.ts'
+import { body, cookies, field, requirePage, safeNext, sessionOf, setSessionCookie, userOf, view } from '../http.ts'
+import {
+  createSession,
+  deleteUser,
+  filterUsers,
+  findProduct,
+  findUser,
+  orders,
+  pendingLogins,
+  placeOrder,
+  sessions,
+  users,
+  validateUser,
+} from '../store.ts'
+import { verifyTotp } from '../totp.ts'
+import { accountPage, orderNotFound, orderPage } from '../views/account.ts'
+import { internalStatusPage, userDetailPage, usersPage } from '../views/admin.ts'
+import { loginPage, totpPage } from '../views/auth.ts'
+import { checkoutPage } from '../views/checkout.ts'
+import { messagePage } from '../views/layout.ts'
+import { cartPage, homePage, productImage } from '../views/shop.ts'
+import { addToCart, cartLines, clearCart } from './cart.ts'
+
+export const pages = Router()
+
+const text = (value: unknown) => (typeof value === 'string' ? value : '')
+
+// requirePage stores nothing in res.locals; read the user again for page handlers
+pages.use((req, res, next) => {
+  const s = sessionOf(req)
+  if (s.state === 'valid') res.locals.user = s.user
+  next()
+})
+
+pages.get('/', (req, res) => {
+  res.send(homePage(view(req), products, findProduct(req.query.added)))
+})
+
+pages.get('/img/:id.svg', (req, res) => {
+  const product = findProduct(req.params.id)
+  if (!product) {
+    res.sendStatus(404)
+    return
+  }
+  res.type('image/svg+xml').send(productImage(product))
+})
+
+// --- Cart and checkout ---
+
+pages.post('/cart/add', (req, res) => {
+  const product = addToCart(req, res, field(req, 'productId'))
+  if (!product) {
+    res.sendStatus(400)
+    return
+  }
+  const lang = req.query.lang ? `&lang=${text(req.query.lang)}` : ''
+  res.redirect(303, `/?added=${product.id}${lang}`)
+})
+
+pages.get('/cart', (req, res) => {
+  res.send(cartPage(view(req), cartLines(req)))
+})
+
+pages.get('/checkout', requirePage(), (req, res) => {
+  res.send(checkoutPage(view(req), cartLines(req)))
+})
+
+// Fallback without JavaScript: the same order service as the API
+pages.post('/checkout', requirePage(), (req, res) => {
+  if (bugs.has('checkout-requires-js')) {
+    res.status(405).send(messagePage(view(req), 'Please enable JavaScript', 'Checkout needs JavaScript.'))
+    return
+  }
+  const lines = cartLines(req)
+  const values = {
+    name: text(field(req, 'name')),
+    address: text(field(req, 'address')),
+    shippingMethod: text(field(req, 'shippingMethod')),
+    deliveryDate: text(field(req, 'deliveryDate')),
+    discountCode: text(field(req, 'discountCode')),
+  }
+  const result = placeOrder(userOf(res), {
+    ...values,
+    items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+    shippingAddress: { name: values.name, address: values.address },
+    cardNumber: field(req, 'cardNumber'),
+  })
+  if (!result.ok) {
+    const paymentError = result.status === 402 ? 'Payment declined. Please use a different card.' : undefined
+    res.status(result.status).send(checkoutPage(view(req), lines, { errors: result.details, values, paymentError }))
+    return
+  }
+  clearCart(req)
+  res.redirect(303, `/orders/${result.order.id}`)
+})
+
+pages.get('/orders/:id', requirePage(), (req, res) => {
+  const order = orders.find((o) => o.id === req.params.id && o.userId === userOf(res).id)
+  if (!order) {
+    res.status(404).send(orderNotFound(view(req)))
+    return
+  }
+  res.send(orderPage(view(req), order))
+})
+
+// --- Login, 2FA, logout ---
+
+pages.get('/login', (req, res) => {
+  const notice = req.query.expired ? 'Your session has expired. Please log in again.' : undefined
+  res.send(loginPage(view(req), { notice, next: safeNext(req.query.next) }))
+})
+
+pages.post('/login', (req, res) => {
+  const email = text(field(req, 'email'))
+  const next = safeNext(field(req, 'next'))
+  const user = users.find((u) => u.email === email && u.password === field(req, 'password') && u.status === 'active')
+  if (!user) {
+    res.status(401).send(loginPage(view(req), { error: 'Invalid email or password', email, next }))
+    return
+  }
+  if (user.totpSecret) {
+    const pendingToken = randomUUID()
+    pendingLogins.set(pendingToken, { userId: user.id, expiresAt: Date.now() + 5 * 60_000 })
+    res.send(totpPage(view(req), pendingToken, undefined, next))
+    return
+  }
+  setSessionCookie(res, createSession(user).token)
+  res.redirect(303, next ?? '/account')
+})
+
+pages.post('/login/verify', (req, res) => {
+  const pendingToken = text(field(req, 'pendingToken'))
+  const next = safeNext(field(req, 'next'))
+  const pending = pendingLogins.get(pendingToken)
+  const user = pending && pending.expiresAt > Date.now() ? findUser(pending.userId) : undefined
+  if (!user?.totpSecret) {
+    res.redirect(303, '/login')
+    return
+  }
+  if (!verifyTotp(user.totpSecret, field(req, 'code'))) {
+    res.status(401).send(totpPage(view(req), pendingToken, 'Invalid verification code', next))
+    return
+  }
+  pendingLogins.delete(pendingToken)
+  setSessionCookie(res, createSession(user).token)
+  res.redirect(303, next ?? '/account')
+})
+
+pages.post('/logout', (req, res) => {
+  sessions.delete(cookies(req).session ?? '')
+  res.clearCookie('session', { path: '/' })
+  res.redirect(303, '/')
+})
+
+pages.get('/account', requirePage(), (req, res) => {
+  const user = userOf(res)
+  res.send(
+    accountPage(
+      view(req),
+      user,
+      orders.filter((o) => o.userId === user.id),
+    ),
+  )
+})
+
+// --- Admin ---
+
+pages.get('/admin/users', requirePage('admin', 'editor'), (req, res) => {
+  const q = text(req.query.q)
+  const status = req.query.deleted
+    ? 'User deleted'
+    : req.query.updated
+      ? `Role updated for ${text(req.query.updated)}`
+      : ''
+  res.send(usersPage(view(req), filterUsers(q), { q, status }))
+})
+
+pages.get('/admin/users/:id', requirePage('admin', 'editor'), (req, res) => {
+  const user = findUser(req.params.id)
+  if (!user) {
+    res.status(404).send(messagePage(view(req), 'User not found', 'No user with that id.'))
+    return
+  }
+  res.send(userDetailPage(view(req), user))
+})
+
+pages.post('/admin/users/:id/role', requirePage('admin'), (req, res) => {
+  const user = findUser(req.params.id)
+  const role = body(req).role
+  if (!user || validateUser({ role }, true).length) {
+    res.sendStatus(400)
+    return
+  }
+  user.role = role as typeof user.role
+  res.redirect(303, `/admin/users?updated=${encodeURIComponent(user.email)}`)
+})
+
+pages.post('/admin/users/:id/delete', requirePage('admin'), (req, res) => {
+  const user = findUser(req.params.id)
+  if (!user || user.id === userOf(res).id) {
+    res.sendStatus(400)
+    return
+  }
+  deleteUser(user.id)
+  res.redirect(303, '/admin/users?deleted=1')
+})
+
+// --- Internal page behind HTTP Basic auth ---
+
+const startedAt = Date.now()
+pages.get('/internal/status', (req, res) => {
+  const expected = `Basic ${Buffer.from(`${internalCredentials.username}:${internalCredentials.password}`).toString('base64')}`
+  if (req.headers.authorization !== expected) {
+    res.set('WWW-Authenticate', 'Basic realm="Ducker internal"').status(401).send('Authentication required')
+    return
+  }
+  res.send(internalStatusPage(view(req), Math.round((Date.now() - startedAt) / 1000)))
+})

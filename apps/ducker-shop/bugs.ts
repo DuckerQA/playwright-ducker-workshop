@@ -1,0 +1,243 @@
+// Seeded bugs. Start the shop with BUGS=overlay,contrast to switch them on.
+// Every bug names the spec that must catch it: `npm run fault-injection` turns each
+// bug on alone and fails if its spec still passes (a test that can't fail is worthless).
+
+export const BUGS = {
+  // --- UI ---
+  overlay: {
+    description: 'An invisible element covers the "Add to cart" buttons',
+    article: '3d-view-tool',
+    caughtBy: 'tests/cart/add-to-cart.spec.ts',
+  },
+  'cart-noop': {
+    description: 'Add to cart shows the success message but does not store the item',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/cart/add-to-cart.spec.ts',
+  },
+  'payment-error-leak': {
+    description: 'A declined card shows the raw status code and internal decline reason',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/checkout/payment-errors.spec.ts',
+  },
+  'analytics-wrong-value': {
+    description: 'The purchase analytics event reports the order value in cents',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/checkout/payload-and-analytics.spec.ts',
+  },
+  'dashboard-wrong-total': {
+    description: '"Total spent" on the account dashboard ignores shipping costs',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/account/dashboard.spec.ts',
+  },
+  'delete-wrong-user': {
+    description: 'Delete in the admin users table removes the first user instead of the selected one',
+    article: 'mastering-locators',
+    caughtBy: 'tests/admin/users-table.spec.ts',
+  },
+  'filter-case-sensitive': {
+    description: 'The users filter only matches exact case ("JANE" finds nothing)',
+    article: 'mastering-locators',
+    caughtBy: 'tests/admin/users-table.spec.ts',
+  },
+  'de-untranslated': {
+    description: 'The German shop still shows "Add to cart" in English',
+    article: 'mastering-locators',
+    caughtBy: 'tests/i18n/locale.spec.ts',
+  },
+  // --- Accessibility ---
+  contrast: {
+    description: 'Prices use light grey text (about 1.7:1, WCAG 1.4.3 needs 4.5:1)',
+    article: 'color-and-contrast',
+    caughtBy: 'tests/a11y/pages.a11y.spec.ts',
+  },
+  'alt-missing': {
+    description: 'Product images have no alt attribute (WCAG 1.1.1)',
+    article: 'missing-alt-text',
+    caughtBy: 'tests/a11y/pages.a11y.spec.ts',
+  },
+  'label-missing': {
+    description: 'Login inputs have a placeholder but no label (WCAG 1.3.1, 4.1.2)',
+    article: 'mastering-locators',
+    caughtBy: 'tests/auth/login.spec.ts',
+  },
+  'login-no-error': {
+    description: 'A wrong password reloads the form without any error message (WCAG 3.3.1)',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/auth/login.spec.ts',
+  },
+  // --- API and security ---
+  'api-shape': {
+    description: 'GET /api/products returns prices as strings instead of numbers',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/products.api.spec.ts',
+  },
+  'session-survives-logout': {
+    description: 'Logout clears the cookie but the server keeps the session valid',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/api/auth.api.spec.ts',
+  },
+  'totp-not-enforced': {
+    description: 'The login API lets a 2FA account in without a verification code',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/api/auth.api.spec.ts',
+  },
+  'role-escalation': {
+    description: 'Any logged-in user can list all users through GET /api/users',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/api/users.api.spec.ts',
+  },
+  'validation-missing': {
+    description: 'POST /api/users accepts an invalid email address',
+    article: 'data-driven-testing',
+    caughtBy: 'tests/api/users.api.spec.ts',
+  },
+  'order-silent-fail': {
+    description: 'POST /api/orders answers 200 with { processed: false } and stores nothing',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/orders.api.spec.ts',
+  },
+  'order-idor': {
+    description: "GET /api/orders/:id returns other customers' orders (IDOR)",
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/orders.api.spec.ts',
+  },
+  'price-from-client': {
+    description: 'POST /api/orders trusts the unit price sent by the client',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/orders.api.spec.ts',
+  },
+  'discount-ignored': {
+    description: 'The DUCK10 code is accepted but the total is not reduced',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/orders.api.spec.ts',
+  },
+  'error-leak': {
+    description: 'API errors include the server stack trace',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/api/errors.api.spec.ts',
+  },
+  // --- Wave 2: mocking, flakiness, network, data ---
+  'deals-no-retry': {
+    description: 'The deals page gives up after one 5xx instead of retrying once',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'deals-error-blank': {
+    description: 'When deals fail to load, the page stays empty: no error message, no retry button',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'search-race': {
+    description: 'A slow, older search response overwrites the results of the newer search',
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/flaky/race-condition.spec.ts',
+  },
+  'thirdparty-blocking': {
+    description: 'Deals only render after the third-party chat widget loads; if it fails, nothing renders',
+    article: 'network-debugging',
+    caughtBy: 'tests/network/third-party.spec.ts',
+  },
+  'js-error': {
+    description: 'The deals page throws an uncaught TypeError after rendering (the UI looks fine)',
+    article: 'ninja-debugging',
+    caughtBy: 'tests/debugging/no-js-errors.spec.ts',
+  },
+  'stock-ignores-zero': {
+    description: 'A live stock update of 0 shows "Only 0 left" instead of "Sold out"',
+    article: 'network-debugging',
+    caughtBy: 'tests/network/websocket.spec.ts',
+  },
+  'pdf-free-plan': {
+    description: 'POST /api/exports lets free-plan users create PDF exports',
+    article: 'modular-architecture',
+    caughtBy: 'tests/api/exports.api.spec.ts',
+  },
+  'export-empty': {
+    description: 'The CSV export contains only the header row, no orders',
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/account/exports.spec.ts',
+  },
+  'salary-wrong-currency': {
+    description: 'Salary bands for Germany are shown in USD instead of EUR',
+    article: 'data-driven-testing',
+    caughtBy: 'tests/data-driven/salary.spec.ts',
+  },
+  'register-duplicate-allowed': {
+    description: 'Registration accepts an email that already exists if the case differs',
+    article: 'data-driven-testing',
+    caughtBy: 'tests/data-driven/register.spec.ts',
+  },
+  // --- Wave 3: accessibility in depth ---
+  'alt-filename': {
+    description: 'Product images use the file name as alt text ("debug.svg")',
+    article: 'missing-alt-text',
+    caughtBy: 'tests/a11y/images.spec.ts',
+  },
+  'hover-contrast': {
+    description: 'Buttons drop to about 1.5:1 contrast on hover (axe only checks the resting state)',
+    article: 'color-and-contrast',
+    caughtBy: 'tests/a11y/contrast.spec.ts',
+  },
+  'ghost-label': {
+    description: 'The Cart link is labelled "Shopping bag" for screen readers while it shows "Cart" (WCAG 2.5.3)',
+    article: 'accessibility-tree',
+    caughtBy: 'tests/a11y/aria-snapshots.spec.ts',
+  },
+  'modal-no-trap': {
+    description: 'Tab moves out of the open Quick view dialog into the page behind it',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'modal-no-focus-return': {
+    description:
+      'Closing the Quick view dialog drops focus to <body> instead of the button that opened it (WCAG 2.4.3)',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'focus-outline-none': {
+    description: 'Product buttons remove the focus outline (WCAG 2.4.7)',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'focus-thief': {
+    description: 'A promo banner steals focus from the search box while the user types',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'tabindex-positive': {
+    description: 'tabindex="1" on one product button makes it the first Tab stop on the page',
+    article: 'visualizing-focus-order',
+    caughtBy: 'tests/a11y/focus-order.spec.ts',
+  },
+  'css-order': {
+    description: 'CSS order moves the first product card to the end visually, but not in the DOM/focus order',
+    article: 'visualizing-focus-order',
+    caughtBy: 'tests/a11y/focus-order.spec.ts',
+  },
+  'error-color-only': {
+    description: 'Registration errors are shown only as red borders, without text (WCAG 1.4.1, 3.3.1)',
+    article: 'emulate-vision-deficiencies',
+    caughtBy: 'tests/a11y/form-errors.spec.ts',
+  },
+  'checkout-requires-js': {
+    description: 'Checkout only works with JavaScript: the form fallback answers 405',
+    article: 'progressive-enhancement',
+    caughtBy: 'tests/progressive/no-js.spec.ts',
+  },
+} as const
+
+export type BugId = keyof typeof BUGS
+
+export function parseBugs(value = ''): Set<BugId> {
+  const ids = value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const unknown = ids.filter((id) => !(id in BUGS))
+  if (unknown.length) {
+    throw new Error(`Unknown bug(s): ${unknown.join(', ')}. Known: ${Object.keys(BUGS).join(', ')}`)
+  }
+  return new Set(ids as BugId[])
+}
+
+export const bugs = parseBugs(process.env.BUGS)

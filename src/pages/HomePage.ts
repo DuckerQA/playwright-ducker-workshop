@@ -1,0 +1,35 @@
+import type { Locator, Page } from '@playwright/test'
+import { ProductCard } from '@components/ProductCard'
+import { QuickViewDialog } from '@components/QuickViewDialog'
+import { SiteHeader } from '@components/SiteHeader'
+import { stringsFor, type Strings } from '../locales'
+
+export class HomePage {
+  readonly page: Page
+  readonly strings: Strings
+  readonly header: SiteHeader
+  readonly heading: Locator
+  readonly status: Locator
+  readonly productCards: Locator
+  readonly nav: Locator
+  readonly quickView: QuickViewDialog
+
+  constructor(page: Page, strings: Strings = stringsFor()) {
+    this.page = page
+    this.strings = strings
+    this.header = new SiteHeader(page.getByRole('banner'), strings)
+    this.heading = page.getByRole('heading', { level: 1 })
+    this.status = page.getByRole('status')
+    this.productCards = page.getByRole('region', { name: strings.products }).getByRole('article')
+    this.nav = page.getByRole('navigation', { name: 'Main' })
+    this.quickView = new QuickViewDialog(page.getByRole('dialog'))
+  }
+
+  async goto() {
+    await this.page.goto('/')
+  }
+
+  product(name: string) {
+    return new ProductCard(this.page.getByRole('article', { name }), this.strings)
+  }
+}

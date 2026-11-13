@@ -1,0 +1,11 @@
+# Gitleaks: default rules, plus an allowlist for the PUBLIC demo credentials of Ducker Shop.
+# Anything else that looks like a secret still fails the scan.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public demo accounts and sandbox TOTP secret of the demo shop"
+paths = [
+  '''^\.env\.example$''',
+  '''^apps/ducker-shop/data\.ts$''',
+]

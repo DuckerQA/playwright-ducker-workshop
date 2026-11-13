@@ -1,0 +1,58 @@
+[
+  {
+    "id": "SAL-001",
+    "role": "ENGINEER",
+    "country": "GB",
+    "currency": "GBP",
+    "expectedMin": 60000,
+    "expectedMax": 120000
+  },
+  {
+    "id": "SAL-002",
+    "role": "MANAGER",
+    "country": "GB",
+    "currency": "GBP",
+    "expectedMin": 75000,
+    "expectedMax": 140000
+  },
+  {
+    "id": "SAL-003",
+    "role": "DESIGNER",
+    "country": "US",
+    "currency": "USD",
+    "expectedMin": 70000,
+    "expectedMax": 130000
+  },
+  {
+    "id": "SAL-004",
+    "role": "ENGINEER",
+    "country": "US",
+    "currency": "USD",
+    "expectedMin": 110000,
+    "expectedMax": 190000
+  },
+  {
+    "id": "SAL-005",
+    "role": "ENGINEER",
+    "country": "DE",
+    "currency": "EUR",
+    "expectedMin": 65000,
+    "expectedMax": 110000
+  },
+  {
+    "id": "SAL-006",
+    "role": "DESIGNER",
+    "country": "DE",
+    "currency": "EUR",
+    "expectedMin": 55000,
+    "expectedMax": 90000
+  },
+  {
+    "id": "SAL-007",
+    "role": "ENGINEER",
+    "country": "PL",
+    "currency": "PLN",
+    "expectedMin": 180000,
+    "expectedMax": 360000
+  }
+]

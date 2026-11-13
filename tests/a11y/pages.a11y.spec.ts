@@ -1,0 +1,56 @@
+import { test, expect, authFile } from '@fixtures'
+
+const publicPages = [
+  { name: 'home', path: '/' },
+  { name: 'login', path: '/login' },
+  { name: 'empty cart', path: '/cart' },
+  { name: 'register', path: '/register' },
+  { name: 'salary band', path: '/careers/salary/gb/engineer' },
+]
+
+test.describe('Accessibility scan (axe, WCAG 2.2 AA)', { tag: '@a11y' }, () => {
+  for (const { name, path } of publicPages) {
+    test(`${name} page has no detectable violations`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page).toHaveNoA11yViolations()
+    })
+  }
+
+  test('checkout page has no detectable violations', async ({ customer: _customer, homePage, page }) => {
+    await homePage.goto()
+    await homePage.product('Classic Duck').addToCart()
+    await page.goto('/checkout')
+    await expect(page).toHaveNoA11yViolations()
+  })
+
+  test('deals page (client-rendered) has no detectable violations once loaded', async ({ page, dealsPage }) => {
+    await dealsPage.goto()
+    await expect(dealsPage.status).toHaveText('4 deals')
+    await expect(dealsPage.promo).toBeVisible()
+    await expect(page).toHaveNoA11yViolations()
+  })
+
+  test('account page with dashboard and exports has no detectable violations', async ({
+    page,
+    customer: _customer,
+  }) => {
+    await page.goto('/account')
+    await expect(page).toHaveNoA11yViolations()
+  })
+
+  test('open Quick view dialog has no detectable violations', async ({ page, homePage }) => {
+    await homePage.goto()
+    await homePage.product('Debug Duck').quickViewButton.click()
+    await expect(homePage.quickView.root).toBeVisible()
+    await expect(page).toHaveNoA11yViolations()
+  })
+
+  test.describe('as admin', () => {
+    test.use({ storageState: authFile('admin') })
+
+    test('users page has no detectable violations', async ({ page }) => {
+      await page.goto('/admin/users')
+      await expect(page).toHaveNoA11yViolations()
+    })
+  })
+})
