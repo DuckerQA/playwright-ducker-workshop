@@ -19,14 +19,26 @@ const selected = (process.argv.slice(2).length ? process.argv.slice(2) : Object.
 // Each run starts its own shop and browsers: keep the total load reasonable
 const concurrency = Number(process.env.FI_CONCURRENCY ?? Math.max(1, Math.floor(os.cpus().length / 3)))
 
-const run = (specs: string[], bug: string) => runPlaywright([...specs, '--project=chromium'], bug)
+// A bug that only shows in one engine names its project (e.g. webkit); the rest run on Chromium
+const projectOf = (id: BugId): string => {
+  const bug = BUGS[id]
+  return 'project' in bug ? bug.project : 'chromium'
+}
+const run = (specs: string[], bug: string, project = 'chromium') =>
+  runPlaywright([...specs, `--project=${project}`], bug)
 
 // Baseline first: if the specs fail on the clean app, a "caught" result would mean nothing
 const specs = [...new Set(selected.map((id) => BUGS[id].caughtBy))]
-const baseline = await run(specs, '')
-if (!baseline.passed) {
-  console.error('Baseline run failed on the clean app, fix that first:\n', baseline.output)
-  process.exit(1)
+for (const project of new Set(selected.map(projectOf))) {
+  const baseline = await run(
+    [...new Set(selected.filter((id) => projectOf(id) === project).map((id) => BUGS[id].caughtBy))],
+    '',
+    project,
+  )
+  if (!baseline.passed) {
+    console.error(`Baseline run (${project}) failed on the clean app, fix that first:\n`, baseline.output)
+    process.exit(1)
+  }
 }
 console.log(
   `Baseline: ${specs.length} spec(s) green on the clean app. Injecting ${selected.length} bug(s), ${concurrency} at a time\n`,
@@ -38,7 +50,7 @@ const rows: { id: BugId; caughtBy: string; outcome: Outcome }[] = []
 async function worker() {
   for (let id = queue.shift(); id; id = queue.shift()) {
     const { caughtBy } = BUGS[id]
-    const result = await run([caughtBy], id)
+    const result = await run([caughtBy], id, projectOf(id))
     let outcome: Outcome = result.passed
       ? 'SURVIVED'
       : result.failedFiles.includes(caughtBy) && !result.globalErrors.length
@@ -49,7 +61,7 @@ async function worker() {
     // clean app that way (so it doesn't need setup) and fail with the bug, to count as caught by that spec.
     const setupOnly = result.failedFiles.length > 0 && result.failedFiles.every((f) => f.startsWith('tests/setup/'))
     if (outcome === 'BROKEN' && setupOnly && !result.globalErrors.length) {
-      const alone = (bug: string) => run([caughtBy, '--no-deps'], bug)
+      const alone = (bug: string) => run([caughtBy, '--no-deps'], bug, projectOf(id))
       if ((await alone('')).passed && (await alone(id)).failedFiles.includes(caughtBy)) {
         outcome = 'caught'
         note = '  (also breaks setup)'

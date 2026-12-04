@@ -1,7 +1,17 @@
 // Progressive enhancement: without JS the form posts to /checkout. With JS it calls the API.
 const form = document.getElementById('checkout-form')
 const errorBox = document.getElementById('checkout-error')
-const leakErrors = hasBug(JSON.parse(document.getElementById('checkout-bugs').textContent), 'payment-error-leak')
+const checkoutFlags = JSON.parse(document.getElementById('checkout-bugs').textContent)
+const leakErrors = hasBug(checkoutFlags, 'payment-error-leak')
+
+// The date input gives yyyy-mm-dd in every current browser: send it as it is.
+// Seeded bug: an old "Safari fix" sniffs the user agent and reformats the date, which the API rejects.
+const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
+function deliveryDate(value) {
+  if (!(isSafari && hasBug(checkoutFlags, 'webkit-date-format'))) return value
+  const [year, month, day] = String(value).split('-')
+  return `${day}/${month}/${year}`
+}
 
 form?.addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -10,7 +20,7 @@ form?.addEventListener('submit', async (event) => {
     items: JSON.parse(document.getElementById('cart-data').textContent),
     currency: 'USD',
     shippingMethod: data.get('shippingMethod'),
-    deliveryDate: data.get('deliveryDate'),
+    deliveryDate: deliveryDate(data.get('deliveryDate')),
     discountCode: data.get('discountCode') || undefined,
     shippingAddress: { name: data.get('name'), address: data.get('address') },
     cardNumber: data.get('cardNumber'),

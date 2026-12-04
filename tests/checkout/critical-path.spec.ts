@@ -3,6 +3,7 @@ import { isoDateFromToday } from '@utils/dates'
 import { TEST_CARDS } from '@factories/order'
 
 // The one journey that must never break: browse, add, pay, see the order in the account.
+// Tagged @cross, so it also runs in Firefox and WebKit: some bugs live in one engine only (webkit-date-format).
 test.describe('Critical path', () => {
   test(
     'a customer buys a duck and finds the order in their account',

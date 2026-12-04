@@ -287,6 +287,14 @@ export const BUGS = {
     article: 'storage-service-workers-cache',
     caughtBy: 'tests/storage/service-worker.spec.ts',
   },
+  // --- Cross-browser ---
+  'webkit-date-format': {
+    description: 'Checkout fails in Safari only: an old user-agent "fix" sends the delivery date as dd/mm/yyyy',
+    article: 'cross-browser-playwright',
+    caughtBy: 'tests/checkout/critical-path.spec.ts',
+    // Only WebKit takes the broken branch, so fault injection runs this spec there
+    project: 'webkit',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS

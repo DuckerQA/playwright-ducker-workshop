@@ -13,7 +13,8 @@ const current = fs.readFileSync(file, 'utf8')
 const article = (slug: string) =>
   slug.includes('(planned)') ? `${slug.replace(' (planned)', '')} (planned)` : `[${slug}](${BLOG}/${slug}/)`
 const rows = Object.entries(BUGS).map(
-  ([id, bug]) => `| \`${id}\` | ${bug.description} | \`${bug.caughtBy}\` | ${article(bug.article)} |`,
+  ([id, bug]) =>
+    `| \`${id}\` | ${bug.description} | \`${bug.caughtBy}\`${'project' in bug ? ` (${bug.project} only)` : ''} | ${article(bug.article)} |`,
 )
 const table = ['| Bug | What breaks | Caught by | Article |', '| --- | --- | --- | --- |', ...rows].join('\n')
 
