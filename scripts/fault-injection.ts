@@ -2,6 +2,9 @@
 // For every seeded bug in Ducker Shop, start the shop with only that bug switched on
 // and run the spec that claims to catch it. The spec must FAIL. A spec that stays
 // green with the bug on is a test that cannot fail, and the run exits with 1.
+// "Caught" means a test in that spec failed. A run that fails for another reason
+// (setup project, webServer crash, no tests) is "broken", not caught, and also exits with 1.
+// If the bug only breaks the setup project, the spec is re-run without dependencies to prove it on its own.
 //
 //   npm run fault-injection                 all bugs
 //   npm run fault-injection -- overlay      selected bugs
@@ -29,25 +32,50 @@ console.log(
   `Baseline: ${specs.length} spec(s) green on the clean app. Injecting ${selected.length} bug(s), ${concurrency} at a time\n`,
 )
 
+type Outcome = 'caught' | 'SURVIVED' | 'BROKEN'
 const queue = [...selected]
-const rows: { id: BugId; caughtBy: string; survived: boolean }[] = []
+const rows: { id: BugId; caughtBy: string; outcome: Outcome }[] = []
 async function worker() {
   for (let id = queue.shift(); id; id = queue.shift()) {
     const { caughtBy } = BUGS[id]
-    const { passed } = await run([caughtBy], id)
-    console.log(`${(passed ? 'SURVIVED' : 'caught').padEnd(9)} ${id.padEnd(26)} ${caughtBy}`)
-    rows.push({ id, caughtBy, survived: passed })
+    const result = await run([caughtBy], id)
+    let outcome: Outcome = result.passed
+      ? 'SURVIVED'
+      : result.failedFiles.includes(caughtBy) && !result.globalErrors.length
+        ? 'caught'
+        : 'BROKEN'
+    let note = ''
+    // The bug broke the setup project, so the spec never ran. Run the spec without dependencies: it must pass on the
+    // clean app that way (so it doesn't need setup) and fail with the bug, to count as caught by that spec.
+    const setupOnly = result.failedFiles.length > 0 && result.failedFiles.every((f) => f.startsWith('tests/setup/'))
+    if (outcome === 'BROKEN' && setupOnly && !result.globalErrors.length) {
+      const alone = (bug: string) => run([caughtBy, '--no-deps'], bug)
+      if ((await alone('')).passed && (await alone(id)).failedFiles.includes(caughtBy)) {
+        outcome = 'caught'
+        note = '  (also breaks setup)'
+      }
+    }
+    const why =
+      outcome === 'BROKEN'
+        ? `  <- ${[...result.globalErrors, ...result.failedFiles].join('; ') || 'no failed test reported'}`
+        : note
+    console.log(`${outcome.padEnd(9)} ${id.padEnd(26)} ${caughtBy}${why}`)
+    rows.push({ id, caughtBy, outcome })
   }
 }
 await Promise.all(Array.from({ length: concurrency }, worker))
 
-const survived = rows.filter((r) => r.survived)
-console.log(`\n${rows.length - survived.length}/${rows.length} seeded bugs caught`)
+const ids = (outcome: Outcome) => rows.filter((r) => r.outcome === outcome).map((r) => r.id)
+const caught = ids('caught').length
+console.log(`\n${caught}/${rows.length} seeded bugs caught`)
 if (process.env.FI_REPORT) {
-  const report = { caught: rows.length - survived.length, total: rows.length, survived: survived.map((r) => r.id) }
+  const report = { caught, total: rows.length, survived: ids('SURVIVED'), broken: ids('BROKEN') }
   fs.writeFileSync(process.env.FI_REPORT, JSON.stringify(report, null, 2))
 }
-if (survived.length) {
-  console.error(`Not caught: ${survived.map((r) => r.id).join(', ')}. Those specs pass with the bug switched on.`)
-  process.exit(1)
+if (ids('SURVIVED').length) {
+  console.error(`Not caught: ${ids('SURVIVED').join(', ')}. Those specs pass with the bug switched on.`)
 }
+if (ids('BROKEN').length) {
+  console.error(`Broken runs: ${ids('BROKEN').join(', ')}. They failed, but not in the spec that claims the bug.`)
+}
+if (caught !== rows.length) process.exit(1)

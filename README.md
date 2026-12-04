@@ -16,7 +16,7 @@ npm run fault-injection     # every seeded bug must be caught
 
 Run the app on its own with `npm run shop` (http://localhost:3000), with bugs: `BUGS=overlay,order-idor npm run shop`.
 
-Blind testing (e.g. benchmarking QA agents): `HIDE_BUGS=1` keeps bug names out of pages, APIs and the bug banner. `SHOP_PLUGINS=/abs/path/plugin.mjs` loads private extensions before the routes, so a benchmark can add bugs that are never published.
+Blind testing: `HIDE_BUGS=1` keeps bug names out of pages, APIs and the bug banner. `SHOP_PLUGINS=/abs/path/plugin.mjs` loads extensions that live outside this repo (for example extra bugs) before the routes.
 
 ## Ducker Shop
 
@@ -51,7 +51,7 @@ tests/
   auth/ cart/ checkout/ account/ admin/ i18n/ a11y/ smoke/
   __lint-selftest__/   anti-patterns the linter must report (npm run lint:selftest)
 scripts/
-  fault-injection.ts   turns on each seeded bug and checks its spec fails
+  fault-injection.ts   turns on each seeded bug and checks that its own spec fails (not setup, not a crash)
   lint-selftest.ts     checks the lint config still catches every banned pattern
 ```
 
