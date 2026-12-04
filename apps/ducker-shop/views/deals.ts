@@ -1,12 +1,25 @@
-import { clientBugs } from '../bugs.ts'
+import { clientBugs, type BugId } from '../bugs.ts'
 import { layout, type ViewContext } from './layout.ts'
 
+// Only the flags the page's scripts read: a page must not list every active bug, not even as tokens
+const CLIENT_BUGS: BugId[] = [
+  'deals-error-blank',
+  'deals-no-retry',
+  'focus-thief',
+  'js-error',
+  'search-race',
+  'stock-ignores-zero',
+  'thirdparty-blocking',
+  'sale-local-midnight',
+]
+
 export function dealsPage(ctx: ViewContext, thirdPartyOrigin: string) {
-  const config = JSON.stringify(clientBugs(ctx.bugs))
+  const config = JSON.stringify(clientBugs(CLIENT_BUGS.filter((id) => ctx.bugs.has(id))))
   return layout(
     ctx,
     'Deals',
     `    <h1>Deals of the week</h1>
+    <p class="flash-sale" id="flash-sale" hidden>Flash sale ends in <span role="timer" id="sale-timer">--:--:--</span> <small>(every day at midnight UTC)</small></p>
     <div class="toolbar">
       <label for="deal-search">Search deals</label>
       <input id="deal-search" type="search" autocomplete="off">
@@ -25,6 +38,7 @@ export function dealsPage(ctx: ViewContext, thirdPartyOrigin: string) {
     `<script id="page-config" type="application/json">${config}</script>
   <script src="/bug-flags.js" defer></script>
   <script src="/deals.js" defer></script>
+  <script src="/countdown.js" defer></script>
   <script src="${thirdPartyOrigin}/thirdparty/chat.js" async></script>`,
   )
 }

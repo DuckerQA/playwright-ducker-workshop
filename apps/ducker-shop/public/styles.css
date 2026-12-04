@@ -1377,3 +1377,27 @@ textarea:focus-visible {
   font-family: var(--mono);
   font-size: 0.9rem;
 }
+
+/* ---------- Flash sale ---------- */
+
+.flash-sale {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin: 0 0 1rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--duck);
+  font-weight: 700;
+}
+
+.flash-sale [role='timer'] {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.flash-sale small {
+  font-weight: 400;
+}

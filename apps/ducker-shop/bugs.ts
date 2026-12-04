@@ -264,6 +264,12 @@ export const BUGS = {
     article: 'simulating-geolocations',
     caughtBy: 'tests/geo/pickup.spec.ts',
   },
+  // --- Time ---
+  'sale-local-midnight': {
+    description: "The flash-sale countdown runs to midnight in the shopper's time zone instead of midnight UTC",
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/clock/flash-sale.spec.ts',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS
