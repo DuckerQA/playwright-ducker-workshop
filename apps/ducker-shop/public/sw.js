@@ -1,9 +1,12 @@
-// Service worker: static files cache-first, pages network-first with an offline page.
+// Service worker: the network always wins; the cache is only the fallback when offline.
 // Pages are never stored: they can be private (an account page) and must reflect the session right now.
+// Network-first for static files too: after a `git pull` the new CSS shows at once, and another app later run on the
+// same localhost port never gets Ducker's files from this cache.
 importScripts('/bug-flags.js')
 const config = JSON.parse(new URL(location.href).searchParams.get('config') ?? '{"bugs":[]}')
 const cachesPages = hasBug(config, 'sw-caches-pages')
-const CACHE = 'ducker-static-v1'
+// Bump the version when STATIC changes: activate deletes every other cache
+const CACHE = 'ducker-static-v2'
 const STATIC = ['/offline', '/styles.css', '/fonts/bricolage-grotesque-latin.woff2']
 
 self.addEventListener('install', (event) => {
@@ -12,7 +15,12 @@ self.addEventListener('install', (event) => {
 })
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim())
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  )
 })
 
 async function page(request) {
@@ -32,11 +40,14 @@ async function page(request) {
 }
 
 async function staticFile(request) {
-  const cached = await caches.match(request)
-  if (cached) return cached
-  const response = await fetch(request)
-  if (response.ok) (await caches.open(CACHE)).put(request, response.clone())
-  return response
+  const cache = await caches.open(CACHE)
+  try {
+    const response = await fetch(request)
+    if (response.ok) await cache.put(request, response.clone())
+    return response
+  } catch {
+    return (await cache.match(request)) ?? Response.error()
+  }
 }
 
 self.addEventListener('fetch', (event) => {

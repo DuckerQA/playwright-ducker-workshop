@@ -29,6 +29,8 @@ test.describe('Pickup points API', { tag: '@api' }, () => {
     { case: 'latitude 91', params: { lat: 91, lng: 0 }, fields: ['lat'] },
     { case: 'longitude -181', params: { lat: 0, lng: -181 }, fields: ['lng'] },
     { case: 'not a number', params: { lat: 'north', lng: 0 }, fields: ['lat'] },
+    // Number('') is 0: blank must not mean the equator
+    { case: 'blank values', params: { lat: '', lng: ' ' }, fields: ['lat', 'lng'] },
   ]
   for (const { case: name, params, fields } of invalid) {
     test(`refuses ${name}`, async ({ request }) => {

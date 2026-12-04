@@ -25,7 +25,7 @@ function render(points) {
 async function showNearest({ coords }) {
   const [lat, lng] = has('geo-swapped') ? [coords.longitude, coords.latitude] : [coords.latitude, coords.longitude]
   const response = await fetch(`/api/pickup-points?lat=${lat}&lng=${lng}`).catch(() => null)
-  button.disabled = false
+  button.removeAttribute('aria-disabled')
   if (!response?.ok) {
     statusEl.textContent = 'Could not load pickup points. Please try again.'
     return
@@ -35,14 +35,16 @@ async function showNearest({ coords }) {
 }
 
 function locationFailed() {
-  button.disabled = false
+  button.removeAttribute('aria-disabled')
   statusEl.textContent = 'Location is not available. Pick your city instead.'
   document.getElementById('city').focus()
 }
 
 button.hidden = false
+// While locating, the button stays focusable (aria-disabled): disabling a focused button drops focus to <body>
 button.addEventListener('click', () => {
-  button.disabled = true
+  if (button.getAttribute('aria-disabled') === 'true') return
+  button.setAttribute('aria-disabled', 'true')
   statusEl.textContent = 'Finding your location…'
   // Seeded bug: no error callback, so a denied permission leaves the spinner text forever
   navigator.geolocation.getCurrentPosition(

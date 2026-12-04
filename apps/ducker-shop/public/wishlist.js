@@ -27,10 +27,8 @@
   const button = document.getElementById('wishlist-toggle')
   if (button) {
     const product = JSON.parse(button.dataset.product)
-    const show = (saved) => {
-      button.setAttribute('aria-pressed', String(saved))
-      button.textContent = saved ? 'Saved to wishlist' : 'Save to wishlist'
-    }
+    // The name stays "Save to wishlist"; aria-pressed (and the styling) says whether it is saved
+    const show = (saved) => button.setAttribute('aria-pressed', String(saved))
     void wishlist.has(product.id).then((saved) => {
       show(saved)
       button.hidden = false

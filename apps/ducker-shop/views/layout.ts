@@ -98,6 +98,7 @@ ${body}
   <script id="sw-config" type="application/json">${JSON.stringify(clientBugs(ctx.bugs.has('sw-caches-pages') ? ['sw-caches-pages'] : []))}</script>
   <script src="/bug-flags.js" defer></script>
   <script src="/sw-register.js" defer></script>
+  <script src="/announce.js" defer></script>
   ${scripts}
 </body>
 </html>`

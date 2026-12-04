@@ -45,7 +45,16 @@ export async function runPlaywright(args: string[], bugs: string) {
   const port = await freePort()
   const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ducker-run-'))
   const jsonFile = path.join(runDir, 'report.json')
-  const fullArgs = ['playwright', 'test', ...args, '--retries=0', '--workers=2', '--reporter=dot,json']
+  // Own output dir too: Playwright empties it when a run starts, and must not wipe a parallel run's artifacts
+  const fullArgs = [
+    'playwright',
+    'test',
+    ...args,
+    '--retries=0',
+    '--workers=2',
+    '--reporter=dot,json',
+    `--output=${path.join(runDir, 'results')}`,
+  ]
   // Own port, own report and own auth sessions: runs in parallel never see each other's state
   const env = {
     ...shellEnv,

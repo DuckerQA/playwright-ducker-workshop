@@ -31,6 +31,9 @@ test('the countdown ticks every second and starts over at midnight', async ({ pa
   // Fake time: three seconds pass instantly, and the test never waits for real ones
   await page.clock.runFor(1000)
   await expect(timer).toHaveText('00:00:01')
-  await page.clock.runFor(2000)
+  // Midnight exactly: the next sale is 24 h away, but the timer must not show 24:00:00
+  await page.clock.runFor(1000)
+  await expect(timer).toHaveText('00:00:00')
+  await page.clock.runFor(1000)
   await expect(timer).toHaveText('23:59:59')
 })

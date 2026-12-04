@@ -27,9 +27,10 @@ form?.addEventListener('submit', async (event) => {
   }
   errorBox.textContent = ''
   // One order per click: a second click while the first request is in flight does nothing
+  // aria-disabled, not disabled: the focused button keeps focus while the order is placed
   const button = form.querySelector('[type="submit"]')
-  if (button.disabled) return
-  button.disabled = true
+  if (button.getAttribute('aria-disabled') === 'true') return
+  button.setAttribute('aria-disabled', 'true')
   let response
   try {
     response = await fetch('/api/orders', {
@@ -38,7 +39,7 @@ form?.addEventListener('submit', async (event) => {
       body: JSON.stringify(payload),
     })
   } catch {
-    button.disabled = false
+    button.removeAttribute('aria-disabled')
     errorBox.textContent = 'We could not reach the shop. Check your connection and try again.'
     return
   }
@@ -47,7 +48,7 @@ form?.addEventListener('submit', async (event) => {
     location.assign(`/orders/${body.id}`)
     return
   }
-  button.disabled = false
+  button.removeAttribute('aria-disabled')
   if (response.status === 402) {
     errorBox.textContent = leakErrors
       ? `Payment failed: ${response.status} ${body.code}`

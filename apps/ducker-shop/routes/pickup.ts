@@ -22,15 +22,13 @@ export function nearest(lat: number, lng: number) {
 export const pickupApi = Router()
 
 pickupApi.get('/pickup-points', (req, res) => {
-  const lat = Number(req.query.lat)
-  const lng = Number(req.query.lng)
+  // Number('') is 0: a blank value must not become the Gulf of Guinea
+  const coordinate = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN)
+  const lat = coordinate(req.query.lat)
+  const lng = coordinate(req.query.lng)
   const details = [
-    ...(req.query.lat === undefined || !(lat >= -90 && lat <= 90)
-      ? [{ field: 'lat', message: 'Must be from -90 to 90' }]
-      : []),
-    ...(req.query.lng === undefined || !(lng >= -180 && lng <= 180)
-      ? [{ field: 'lng', message: 'Must be from -180 to 180' }]
-      : []),
+    ...(lat >= -90 && lat <= 90 ? [] : [{ field: 'lat', message: 'Must be from -90 to 90' }]),
+    ...(lng >= -180 && lng <= 180 ? [] : [{ field: 'lng', message: 'Must be from -180 to 180' }]),
   ]
   if (details.length) {
     res.status(400).json({ error: 'Validation failed', details })

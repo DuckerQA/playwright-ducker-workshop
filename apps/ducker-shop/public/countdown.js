@@ -18,7 +18,8 @@
 
   function tick() {
     const now = Date.now()
-    const seconds = Math.floor((nextMidnight(now) - now) / 1000)
+    // At midnight exactly the next sale is 24 h away: show 00:00:00, not 24:00:00
+    const seconds = Math.floor((nextMidnight(now) - now) / 1000) % 86_400
     timer.textContent = `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`
   }
 

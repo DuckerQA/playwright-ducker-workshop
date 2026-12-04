@@ -10,14 +10,14 @@ export interface ReviewForm {
 const stockText = (n: number) => (n > 5 ? 'In stock' : `Only ${n} left`)
 
 // Structured data for search engines. `<` is escaped so no text can close the script tag.
-function jsonLd(ctx: ViewContext, product: Product, rating: { average: number | null; count: number }) {
+function jsonLd(ctx: ViewContext, origin: string, product: Product, rating: { average: number | null; count: number }) {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     sku: product.id,
     name: product.name,
     description: product.description,
-    image: `/img/${imageFile(product.id)}`,
+    image: `${origin}/img/${imageFile(product.id)}`,
     offers: {
       '@type': 'Offer',
       priceCurrency: 'USD',
@@ -32,13 +32,17 @@ function jsonLd(ctx: ViewContext, product: Product, rating: { average: number | 
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 }
 
-const stars = (rating: number) => `<span aria-hidden="true">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span>`
+// Clamped: whatever got stored, the page renders
+const stars = (rating: number) => {
+  const full = Math.min(5, Math.max(0, Math.round(rating) || 0))
+  return `<span aria-hidden="true">${'★'.repeat(full)}${'☆'.repeat(5 - full)}</span>`
+}
 
 function reviewItem(ctx: ViewContext, review: Review) {
   // Seeded bug: review text goes into the page as HTML
   const text = ctx.bugs.has('review-xss') ? review.text : esc(review.text)
   return `<li class="review">
-          <p class="review-rating">${stars(Math.round(review.rating))}<span class="visually-hidden">Rated ${review.rating} out of 5</span></p>
+          <p class="review-rating">${stars(review.rating)}<span class="visually-hidden">Rated ${review.rating} out of 5</span></p>
           <p class="review-text">${text}</p>
           <p class="review-byline">${esc(review.author)}, <time datetime="${review.createdAt}">${review.createdAt}</time></p>
         </li>`
@@ -78,7 +82,15 @@ export function productPage(
     rating,
     added,
     form = {},
-  }: { reviews: Review[]; rating: { average: number | null; count: number }; added?: number; form?: ReviewForm },
+    origin,
+  }: {
+    reviews: Review[]
+    rating: { average: number | null; count: number }
+    added?: number
+    form?: ReviewForm
+    // Open Graph and structured data need absolute URLs
+    origin: string
+  },
 ) {
   const { t } = ctx
   const details = productDetails[product.id]
@@ -87,11 +99,11 @@ export function productPage(
     ? `<p class="rating-summary"><span aria-hidden="true">★</span> ${rating.average} out of 5 · <a href="#reviews">${rating.count} review${rating.count === 1 ? '' : 's'}</a></p>`
     : '<p class="rating-summary"><a href="#reviews">No reviews yet</a></p>'
   const head = `<meta name="description" content="${esc(product.description)}">
-  <link rel="canonical" href="/products/${product.id}">
+  <link rel="canonical" href="${origin}/products/${product.id}">
   <meta property="og:type" content="product">
   <meta property="og:title" content="${esc(product.name)}">
-  <meta property="og:image" content="/img/${imageFile(product.id)}">
-  ${jsonLd(ctx, product, rating)}
+  <meta property="og:image" content="${origin}/img/${imageFile(product.id)}">
+  ${jsonLd(ctx, origin, product, rating)}
   `
   return layout(
     ctx,

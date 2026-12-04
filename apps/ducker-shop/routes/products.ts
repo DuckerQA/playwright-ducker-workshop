@@ -16,6 +16,7 @@ function renderProduct(req: Parameters<typeof view>[0], productId: string, form?
     rating: ratingOf(product.id),
     added: Number.isInteger(added) && added > 0 ? added : undefined,
     form,
+    origin: `${req.protocol}://${req.get('host') ?? 'localhost'}`,
   })
 }
 

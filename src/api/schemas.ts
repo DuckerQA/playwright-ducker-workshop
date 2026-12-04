@@ -70,12 +70,15 @@ export const Review = z.strictObject({
   createdAt: z.iso.date(),
 })
 
-export const ReviewList = z.strictObject({
-  productId: z.string(),
-  average: z.number().min(1).max(5).nullable(),
-  count: z.number().int().nonnegative(),
-  reviews: z.array(Review),
-})
+export const ReviewList = z
+  .strictObject({
+    productId: z.string(),
+    average: z.number().min(1).max(5).nullable(),
+    count: z.number().int().nonnegative(),
+    reviews: z.array(Review),
+  })
+  .refine((list) => list.count > 0 === (list.average !== null), 'average must be set exactly when there are reviews')
+  .refine((list) => list.count === list.reviews.length, 'count must match the reviews')
 
 // schema.org Product as the product page embeds it (JSON-LD). Price is a string, as schema.org recommends.
 export const ProductJsonLd = z.object({

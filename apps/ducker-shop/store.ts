@@ -338,8 +338,11 @@ export function ratingOf(productId: string) {
 export function validateReview(input: Record<string, unknown>) {
   const details: FieldError[] = []
   const rating = Number(input.rating)
-  if (!bugs.has('review-rating-unvalidated') && !(Number.isInteger(rating) && rating >= 1 && rating <= 5))
-    details.push({ field: 'rating', message: 'Pick 1 to 5 stars' })
+  // Seeded bug: any number passes (0, 6, 2.5); a missing or non-numeric rating is still refused
+  const valid = bugs.has('review-rating-unvalidated')
+    ? input.rating !== undefined && input.rating !== null && input.rating !== '' && Number.isFinite(rating)
+    : Number.isInteger(rating) && rating >= 1 && rating <= 5
+  if (!valid) details.push({ field: 'rating', message: 'Pick 1 to 5 stars' })
   const text = typeof input.text === 'string' ? input.text.trim() : ''
   if (text.length < 3 || text.length > 500) details.push({ field: 'text', message: 'Must be 3 to 500 characters' })
   return { details, rating, text }

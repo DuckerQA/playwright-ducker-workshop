@@ -21,7 +21,13 @@ test.describe('Product page metadata', () => {
 
         await expect(page).toHaveTitle(`${product.name} - Ducker Shop`)
         await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', product.description)
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `/products/${product.id}`)
+        // Absolute URLs: Open Graph requires them, and a relative canonical is discouraged
+        const origin = new URL(page.url()).origin
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${origin}/products/${product.id}`)
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          'content',
+          new RegExp(`^${origin}/img/`),
+        )
 
         const raw: unknown = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '')
         const jsonLd = ProductJsonLd.parse(raw)
@@ -29,6 +35,7 @@ test.describe('Product page metadata', () => {
         // The price a shopper sees in search results must be the price on the page, to the cent
         expect(Number(jsonLd.offers.price)).toBe(product.price)
         expect(jsonLd.offers.priceCurrency).toBe('USD')
+        expect(jsonLd.image).toMatch(new RegExp(`^${origin}/img/${product.id}\\.`))
 
         // Compare with the reviews rendered in the same response: other tests may add reviews meanwhile
         const ratings = (await productPage.reviewItems.getByText(/^Rated \d+ out of 5$/).allTextContents()).map(
