@@ -1,6 +1,6 @@
 # Playwright Ducker Workshop
 
-Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 51 bugs you can switch on.
+Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 52 bugs you can switch on.
 
 The idea: every test here has to prove that it can fail. Each seeded bug names the spec that should catch it, and CI turns the bugs on one at a time to check that those specs go red.
 
@@ -124,6 +124,7 @@ Each test that creates or counts data gets its own fresh customer (`customer`, `
 | `geo-swapped`                | The store finder sends longitude as latitude and the other way round, so the "nearest" point is wrong | `tests/geo/pickup.spec.ts`                     | [simulating-geolocations](https://ducker-website.vercel.app/blog/simulating-geolocations/)         |
 | `geo-denied-hangs`           | When location access is denied, the store finder says "Finding your location…" forever                | `tests/geo/pickup.spec.ts`                     | [simulating-geolocations](https://ducker-website.vercel.app/blog/simulating-geolocations/)         |
 | `sale-local-midnight`        | The flash-sale countdown runs to midnight in the shopper's time zone instead of midnight UTC          | `tests/clock/flash-sale.spec.ts`               | [flaky-tests-and-timeouts](https://ducker-website.vercel.app/blog/flaky-tests-and-timeouts/)       |
+| `promo-layout-shift`         | The home page promo bar starts empty and pushes the whole page down when its text arrives (CLS)       | `tests/performance/web-vitals.spec.ts`         | web-vitals (planned)                                                                               |
 
 <!-- bugs:end -->
 

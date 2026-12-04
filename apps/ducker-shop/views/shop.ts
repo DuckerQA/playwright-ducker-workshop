@@ -7,6 +7,9 @@ export interface CartLine {
   quantity: number
 }
 
+// Shown until the personalised offer arrives, so the bar never changes height (no layout shift)
+const DEFAULT_PROMO = 'Free standard shipping on orders from $50'
+
 export function homePage(ctx: ViewContext, products: Product[], added?: Product) {
   const { t } = ctx
   const cards = products
@@ -35,7 +38,8 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
   return layout(
     ctx,
     t.products,
-    `    <div class="hero">
+    `    <p class="promo-bar" id="promo-bar">${ctx.bugs.has('promo-layout-shift') ? '' : DEFAULT_PROMO}</p>
+    <div class="hero">
       <div class="hero-copy">
         <p class="eyebrow">Hand-picked for QA engineers</p>
         <h1>${t.heroTitle}</h1>
@@ -74,7 +78,8 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
       products: products.map(({ id, name, description, price }) => ({ id, name, description, price })),
     })}</script>
   <script src="/bug-flags.js" defer></script>
-  <script src="/quick-view.js" defer></script>`,
+  <script src="/quick-view.js" defer></script>
+  <script src="/promo.js" defer></script>`,
   )
 }
 

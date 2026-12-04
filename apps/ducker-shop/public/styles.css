@@ -1401,3 +1401,20 @@ textarea:focus-visible {
 .flash-sale small {
   font-weight: 400;
 }
+
+/* ---------- Promo bar ---------- */
+
+.promo-bar {
+  margin: 0 0 1.25rem;
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--duck-soft);
+  font-weight: 600;
+  text-align: center;
+}
+
+.promo-bar:empty {
+  padding: 0;
+  border: 0;
+}

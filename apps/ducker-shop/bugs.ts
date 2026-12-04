@@ -270,6 +270,12 @@ export const BUGS = {
     article: 'flaky-tests-and-timeouts',
     caughtBy: 'tests/clock/flash-sale.spec.ts',
   },
+  // --- Performance ---
+  'promo-layout-shift': {
+    description: 'The home page promo bar starts empty and pushes the whole page down when its text arrives (CLS)',
+    article: 'web-vitals (planned)',
+    caughtBy: 'tests/performance/web-vitals.spec.ts',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS

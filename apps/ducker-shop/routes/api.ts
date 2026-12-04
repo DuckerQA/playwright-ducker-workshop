@@ -46,6 +46,11 @@ api.get('/health', (_req, res) => {
   res.json({ status: 'ok', ...(!hideBugs && { bugs: [...bugs] }) })
 })
 
+// Today's offer for the home page promo bar (a real shop would personalise it)
+api.get('/promo', (_req, res) => {
+  setTimeout(() => res.json({ text: 'Today only: a free rubber-duck sticker with every order' }), 400)
+})
+
 api.get('/products', (_req, res) => {
   res.json(bugs.has('api-shape') ? products.map((p) => ({ ...p, price: p.price.toFixed(2) })) : products)
 })
