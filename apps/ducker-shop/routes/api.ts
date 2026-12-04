@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { bugs } from '../bugs.ts'
+import { bugs, hideBugs } from '../bugs.ts'
 import { products } from '../data.ts'
 import { body, cookies, field, requireApi, sessionOf, setSessionCookie, userOf } from '../http.ts'
 import {
@@ -30,7 +30,7 @@ api.use((req, res, next) => {
 })
 
 api.get('/health', (_req, res) => {
-  res.json({ status: 'ok', bugs: [...bugs] })
+  res.json({ status: 'ok', ...(!hideBugs && { bugs: [...bugs] }) })
 })
 
 api.get('/products', (_req, res) => {

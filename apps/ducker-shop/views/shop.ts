@@ -1,3 +1,4 @@
+import { clientBugs } from '../bugs.ts'
 import type { Product } from '../data.ts'
 import { esc, layout, money, type ViewContext } from './layout.ts'
 
@@ -69,9 +70,10 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
       <button type="button" class="secondary" id="quick-view-close">Close</button>
     </div>`,
     `<script id="quick-view-data" type="application/json">${JSON.stringify({
-      bugs: [...ctx.bugs].filter((b) => b.startsWith('modal-')),
+      ...clientBugs([...ctx.bugs].filter((b) => b.startsWith('modal-'))),
       products: products.map(({ id, name, description, price }) => ({ id, name, description, price })),
     })}</script>
+  <script src="/bug-flags.js" defer></script>
   <script src="/quick-view.js" defer></script>`,
   )
 }

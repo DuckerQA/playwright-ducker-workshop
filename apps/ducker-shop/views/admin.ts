@@ -1,3 +1,4 @@
+import { hideBugs } from '../bugs.ts'
 import type { User } from '../data.ts'
 import { internalCredentials } from '../data.ts'
 import { esc, layout, type ViewContext } from './layout.ts'
@@ -69,6 +70,6 @@ export function internalStatusPage(ctx: ViewContext, uptimeSeconds: number) {
     ctx,
     'Internal status',
     `    <h1>Internal status</h1>
-    <p>Signed in as ${internalCredentials.username}. Uptime: ${uptimeSeconds}s. Seeded bugs: ${[...ctx.bugs].join(', ') || 'none'}.</p>`,
+    <p>Signed in as ${internalCredentials.username}. Uptime: ${uptimeSeconds}s. Seeded bugs: ${hideBugs ? 'hidden' : [...ctx.bugs].join(', ') || 'none'}.</p>`,
   )
 }

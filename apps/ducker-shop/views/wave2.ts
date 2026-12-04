@@ -1,8 +1,9 @@
+import { clientBugs } from '../bugs.ts'
 import type { Currency, JobRole, User } from '../data.ts'
 import { esc, fieldErrors, layout, messagePage, type ViewContext } from './layout.ts'
 
 export function dealsPage(ctx: ViewContext, thirdPartyOrigin: string) {
-  const config = JSON.stringify({ bugs: [...ctx.bugs] })
+  const config = JSON.stringify(clientBugs(ctx.bugs))
   return layout(
     ctx,
     'Deals',
@@ -23,6 +24,7 @@ export function dealsPage(ctx: ViewContext, thirdPartyOrigin: string) {
     <aside id="promo" class="notice" aria-label="Promotion" tabindex="-1" hidden>Free standard shipping from $50.</aside>
     <p id="js-fallback">The deals page needs JavaScript. See <a href="/">all products</a>.</p>`,
     `<script id="page-config" type="application/json">${config}</script>
+  <script src="/bug-flags.js" defer></script>
   <script src="/deals.js" defer></script>
   <script src="${thirdPartyOrigin}/thirdparty/chat.js" async></script>`,
   )

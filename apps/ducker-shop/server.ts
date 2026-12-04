@@ -6,9 +6,12 @@
 
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
-import express, { type NextFunction, type Request, type Response } from 'express'
+import { pathToFileURL } from 'node:url'
+import express, { type Express, type NextFunction, type Request, type Response } from 'express'
 import { bugs } from './bugs.ts'
+import * as data from './data.ts'
 import { view } from './http.ts'
+import * as store from './store.ts'
 import { api } from './routes/api.ts'
 import { pages } from './routes/pages.ts'
 import { graphql } from './routes/wave2-api.ts'
@@ -18,11 +21,26 @@ import { messagePage } from './views/layout.ts'
 
 const port = Number(process.env.PORT ?? 3000)
 
+export interface PluginContext {
+  app: Express
+  data: typeof data
+  store: typeof store
+}
+
 const app = express()
 app.disable('x-powered-by')
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, 'public')))
+
+// Private extensions, e.g. extra bugs for a QA-agent benchmark that must never be published:
+//   SHOP_PLUGINS=/abs/path/plugin.mjs npm run shop
+// Each module's default export runs before the shop's routes, so it can wrap or replace them.
+for (const file of (process.env.SHOP_PLUGINS ?? '').split(',').filter(Boolean)) {
+  const plugin = (await import(pathToFileURL(path.resolve(file)).href)) as { default: (ctx: PluginContext) => unknown }
+  await plugin.default({ app, data, store })
+}
+
 app.use('/api', api)
 app.use(graphql)
 app.use(pages)

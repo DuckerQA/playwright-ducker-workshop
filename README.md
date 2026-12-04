@@ -16,6 +16,8 @@ npm run fault-injection     # every seeded bug must be caught
 
 Run the app on its own with `npm run shop` (http://localhost:3000), with bugs: `BUGS=overlay,order-idor npm run shop`.
 
+Blind testing (e.g. benchmarking QA agents): `HIDE_BUGS=1` keeps bug names out of pages, APIs and the bug banner. `SHOP_PLUGINS=/abs/path/plugin.mjs` loads private extensions before the routes, so a benchmark can add bugs that are never published.
+
 ## Ducker Shop
 
 Server-rendered Express app that works without JavaScript. Checkout and analytics add JS on top.

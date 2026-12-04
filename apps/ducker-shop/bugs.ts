@@ -2,6 +2,8 @@
 // Every bug names the spec that must catch it: `npm run fault-injection` turns each
 // bug on alone and fails if its spec still passes (a test that can't fail is worthless).
 
+import { randomUUID } from 'node:crypto'
+
 export const BUGS = {
   // --- UI ---
   overlay: {
@@ -241,3 +243,19 @@ export function parseBugs(value = ''): Set<BugId> {
 }
 
 export const bugs = parseBugs(process.env.BUGS)
+
+// HIDE_BUGS=1 is for blind testing (e.g. benchmarking QA agents): no page or API names the bugs that are on.
+// The browser then gets tokens instead of names, salted per process; public/bug-flags.js checks them the same way.
+export const hideBugs = process.env.HIDE_BUGS === '1'
+const salt = hideBugs ? randomUUID() : ''
+
+export function fnv1a(text: string) {
+  let hash = 0x811c9dc5
+  for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0
+  return hash.toString(36)
+}
+
+export const clientBugs = (ids: Iterable<BugId>) => ({
+  salt,
+  bugs: [...ids].map((id) => (salt ? fnv1a(salt + id) : id)),
+})

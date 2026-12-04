@@ -1,4 +1,4 @@
-import type { BugId } from '../bugs.ts'
+import { hideBugs, type BugId } from '../bugs.ts'
 import type { User } from '../data.ts'
 import type { Lang, Strings } from '../i18n.ts'
 
@@ -48,7 +48,7 @@ const ticker = `<div class="ticker" aria-hidden="true"><div class="ticker-track"
   .join('')}</div></div>`
 
 const bugBanner = ({ bugs }: ViewContext) =>
-  bugs.size
+  bugs.size && !hideBugs
     ? `<div class="bug-banner" role="note"><strong>Seeded bugs on:</strong> ${[...bugs].map((b) => `<code>${b}</code>`).join(' ')}</div>`
     : ''
 

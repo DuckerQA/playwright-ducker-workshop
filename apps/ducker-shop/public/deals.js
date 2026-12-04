@@ -1,6 +1,6 @@
 // Client-rendered deals page: loading, retry, error, offline, search, live stock, GraphQL widget.
 const config = JSON.parse(document.getElementById('page-config').textContent)
-const has = (bug) => config.bugs.includes(bug)
+const has = (bug) => hasBug(config, bug)
 
 const list = document.getElementById('deals-list')
 const statusEl = document.getElementById('deals-status')

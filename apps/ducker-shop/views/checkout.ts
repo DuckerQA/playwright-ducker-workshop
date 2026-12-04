@@ -1,3 +1,4 @@
+import { clientBugs } from '../bugs.ts'
 import { shippingMethods } from '../data.ts'
 import type { FieldError } from '../store.ts'
 import { esc, fieldErrors, layout, money, type ViewContext } from './layout.ts'
@@ -62,6 +63,8 @@ export function checkoutPage(
     </form>
     </div>`,
     `<script id="cart-data" type="application/json">${items}</script>
-  <script src="/checkout.js" defer data-leak-errors="${ctx.bugs.has('payment-error-leak')}"></script>`,
+  <script id="checkout-bugs" type="application/json">${JSON.stringify(clientBugs([...ctx.bugs].filter((b) => b === 'payment-error-leak')))}</script>
+  <script src="/bug-flags.js" defer></script>
+  <script src="/checkout.js" defer></script>`,
   )
 }

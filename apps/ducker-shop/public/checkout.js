@@ -1,7 +1,7 @@
 // Progressive enhancement: without JS the form posts to /checkout. With JS it calls the API.
 const form = document.getElementById('checkout-form')
 const errorBox = document.getElementById('checkout-error')
-const leakErrors = document.currentScript?.dataset.leakErrors === 'true'
+const leakErrors = hasBug(JSON.parse(document.getElementById('checkout-bugs').textContent), 'payment-error-leak')
 
 form?.addEventListener('submit', async (event) => {
   event.preventDefault()
