@@ -199,7 +199,7 @@ export function placeOrder(user: User, input: Record<string, unknown>): PlaceOrd
     typeof input.discountCode === 'string' && input.discountCode ? input.discountCode.toUpperCase() : null
   if (discountCode && !(discountCode in discountCodes)) details.push({ field: 'discountCode', message: 'Unknown code' })
 
-  const card = typeof input.cardNumber === 'string' ? input.cardNumber : ''.replace(/\s/g, '')
+  const card = (typeof input.cardNumber === 'string' ? input.cardNumber : '').replace(/\s/g, '')
   if (!/^\d{16}$/.test(card)) details.push({ field: 'cardNumber', message: 'Must have 16 digits' })
 
   if (input.currency !== undefined && input.currency !== 'USD')
@@ -236,11 +236,12 @@ export function placeOrder(user: User, input: Record<string, unknown>): PlaceOrd
 
 export const publicOrder = ({ userId: _userId, ...order }: Order) => order
 
-// Registration: the email is unique regardless of case
+// Emails are unique regardless of case
+export const emailExists = (email: string) => users.some((u) => u.email.toLowerCase() === email.toLowerCase())
+
+// Registration uses the same rule, unless the seeded bug makes it case-sensitive
 export function emailTaken(email: string) {
-  return bugs.has('register-duplicate-allowed')
-    ? users.some((u) => u.email === email)
-    : users.some((u) => u.email.toLowerCase() === email.toLowerCase())
+  return bugs.has('register-duplicate-allowed') ? users.some((u) => u.email === email) : emailExists(email)
 }
 
 // --- Export jobs: asynchronous on purpose, so tests have to wait for the real state ---

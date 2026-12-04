@@ -118,7 +118,7 @@ export const BUGS = {
     article: 'law-of-assertions',
     caughtBy: 'tests/api/errors.api.spec.ts',
   },
-  // --- Wave 2: mocking, flakiness, network, data ---
+  // --- Mocking, flakiness, network and data ---
   'deals-no-retry': {
     description: 'The deals page gives up after one 5xx instead of retrying once',
     article: 'mocking-api-playwright',
@@ -169,7 +169,7 @@ export const BUGS = {
     article: 'data-driven-testing',
     caughtBy: 'tests/data-driven/register.spec.ts',
   },
-  // --- Wave 3: accessibility in depth ---
+  // --- Accessibility in depth ---
   'alt-filename': {
     description: 'Product images use the file name as alt text ("debug.webp")',
     article: 'missing-alt-text',

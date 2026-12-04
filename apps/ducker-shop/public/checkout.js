@@ -16,16 +16,28 @@ form?.addEventListener('submit', async (event) => {
     cardNumber: data.get('cardNumber'),
   }
   errorBox.textContent = ''
-  const response = await fetch('/api/orders', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
+  // One order per click: a second click while the first request is in flight does nothing
+  const button = form.querySelector('[type="submit"]')
+  if (button.disabled) return
+  button.disabled = true
+  let response
+  try {
+    response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  } catch {
+    button.disabled = false
+    errorBox.textContent = 'We could not reach the shop. Check your connection and try again.'
+    return
+  }
   const body = await response.json().catch(() => ({}))
   if (response.ok) {
     location.assign(`/orders/${body.id}`)
     return
   }
+  button.disabled = false
   if (response.status === 402) {
     errorBox.textContent = leakErrors
       ? `Payment failed: ${response.status} ${body.code}`

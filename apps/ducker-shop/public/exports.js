@@ -15,9 +15,14 @@ async function requestExport(format) {
   }
   let job = await response.json()
   statusEl.textContent = 'Export requested'
-  while (job.status !== 'completed') {
-    await wait(500)
-    job = await (await fetch(`/api/exports/${job.id}`)).json()
+  // Poll for up to 30 s; a failed status check ends the wait instead of looping forever
+  for (let attempt = 0; job.status !== 'completed'; attempt++) {
+    const poll = attempt < 60 && (await wait(500), await fetch(`/api/exports/${job.id}`).catch(() => null))
+    if (!poll?.ok) {
+      statusEl.textContent = 'Export failed. Please try again.'
+      return
+    }
+    job = await poll.json()
   }
   const label = format.toUpperCase()
   statusEl.textContent = `Your ${label} export is ready`

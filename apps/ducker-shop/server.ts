@@ -14,8 +14,9 @@ import { view } from './http.ts'
 import * as store from './store.ts'
 import { api } from './routes/api.ts'
 import { pages } from './routes/pages.ts'
-import { graphql } from './routes/wave2-api.ts'
-import { wave2Pages } from './routes/wave2-pages.ts'
+import { careersPages } from './routes/careers.ts'
+import { dealsPages } from './routes/deals.ts'
+import { registerPages } from './routes/register.ts'
 import { attachStockSocket } from './ws.ts'
 import { messagePage } from './views/layout.ts'
 
@@ -33,7 +34,7 @@ app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, 'public')))
 
-// Private extensions, e.g. extra bugs for a QA-agent benchmark that must never be published:
+// Extensions that live outside this repo (e.g. extra bugs for blind testing):
 //   SHOP_PLUGINS=/abs/path/plugin.mjs npm run shop
 // Each module's default export runs before the shop's routes, so it can wrap or replace them.
 for (const file of (process.env.SHOP_PLUGINS ?? '').split(',').filter(Boolean)) {
@@ -42,9 +43,10 @@ for (const file of (process.env.SHOP_PLUGINS ?? '').split(',').filter(Boolean)) 
 }
 
 app.use('/api', api)
-app.use(graphql)
 app.use(pages)
-app.use(wave2Pages)
+app.use(dealsPages)
+app.use(careersPages)
+app.use(registerPages)
 
 app.use((req: Request, res: Response) => {
   res.status(404).send(messagePage(view(req), 'Page not found', 'This page does not exist.'))
