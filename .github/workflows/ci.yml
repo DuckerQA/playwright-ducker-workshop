@@ -29,6 +29,7 @@ jobs:
       - run: npm run lint
       - run: npm run lint:selftest
       - run: npm run format:check
+      - run: npm run readme:bugs -- --check
 
   e2e:
     name: E2E (chromium + @cross on firefox/webkit)

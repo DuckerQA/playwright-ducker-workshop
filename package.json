@@ -18,9 +18,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "fault-injection": "node scripts/fault-injection.ts",
+    "readme:bugs": "node scripts/readme-bugs.ts",
     "lab": "node scripts/lab.ts",
     "labs:verify": "node scripts/lab.ts --verify",
-    "check": "npm run typecheck && npm run lint && npm run lint:selftest && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run lint:selftest && npm run format:check && npm run readme:bugs -- --check && npm test"
   },
   "dependencies": {
     "express": "^5.3.0",
