@@ -6,6 +6,7 @@ const publicPages = [
   { name: 'empty cart', path: '/cart' },
   { name: 'register', path: '/register' },
   { name: 'salary band', path: '/careers/salary/gb/engineer' },
+  { name: 'product', path: '/products/debug' },
 ]
 
 test.describe('Accessibility scan (axe, WCAG 2.2 AA)', { tag: '@a11y' }, () => {

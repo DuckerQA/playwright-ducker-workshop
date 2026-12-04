@@ -65,13 +65,20 @@ pages.get('/img/:id', (req, res) => {
 // --- Cart and checkout ---
 
 pages.post('/cart/add', (req, res) => {
-  const product = addToCart(req, res, field(req, 'productId'))
+  const fromProductPage = field(req, 'returnTo') === 'product'
+  const quantity = Number(field(req, 'quantity') ?? 1)
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    res.status(400).send(messagePage(view(req), 'Invalid quantity', 'Pick a quantity from 1 to 99.'))
+    return
+  }
+  const added = fromProductPage && bugs.has('quantity-ignored') ? 1 : quantity
+  const product = addToCart(req, res, field(req, 'productId'), added)
   if (!product) {
     res.sendStatus(400)
     return
   }
   const lang = req.query.lang ? `&lang=${text(req.query.lang)}` : ''
-  res.redirect(303, `/?added=${product.id}${lang}`)
+  res.redirect(303, fromProductPage ? `/products/${product.id}?added=${added}${lang}` : `/?added=${product.id}${lang}`)
 })
 
 pages.get('/cart', (req, res) => {

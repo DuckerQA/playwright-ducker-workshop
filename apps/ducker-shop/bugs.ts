@@ -226,6 +226,32 @@ export const BUGS = {
     article: 'progressive-enhancement',
     caughtBy: 'tests/progressive/no-js.spec.ts',
   },
+  // --- Product page ---
+  'jsonld-price': {
+    description: 'The product structured data (JSON-LD) drops the cents from the price',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/seo.spec.ts',
+  },
+  'review-xss': {
+    description: 'Review text is rendered as HTML, so a review can inject markup and scripts (stored XSS)',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/reviews.spec.ts',
+  },
+  'quantity-ignored': {
+    description: 'The quantity picked on the product page is ignored: Add to cart always adds one',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/product-page.spec.ts',
+  },
+  'product-404-crash': {
+    description: 'An unknown product URL answers 500 instead of a 404 page',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/product-page.spec.ts',
+  },
+  'review-rating-unvalidated': {
+    description: 'The reviews API accepts any rating (0, 6, 2.5), so the average can leave the 1-5 range',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/api/reviews.api.spec.ts',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS

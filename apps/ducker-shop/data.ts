@@ -105,3 +105,121 @@ export const salaryBands: { country: string; role: JobRole; currency: Currency; 
   { country: 'DE', role: 'DESIGNER', currency: 'EUR', min: 55000, max: 90000 },
   { country: 'PL', role: 'ENGINEER', currency: 'PLN', min: 180000, max: 360000 },
 ]
+
+// Product page: the long story, specs and catalogue stock (deals keep their own live stock above)
+export const productDetails: Record<string, { story: string; specs: [string, string][] }> = {
+  classic: {
+    story: 'The duck that started it all. Put it next to your keyboard and explain the bug out loud, line by line.',
+    specs: [
+      ['Material', 'Natural rubber'],
+      ['Height', '9 cm'],
+      ['Squeak', 'Reliable'],
+      ['Floats', 'Yes'],
+    ],
+  },
+  debug: {
+    story: 'Trained on thousands of stack traces. Nods at the right moments and never says "works on my machine".',
+    specs: [
+      ['Material', 'Natural rubber'],
+      ['Height', '10 cm'],
+      ['Squeak', 'On breakpoint'],
+      ['Floats', 'Yes'],
+    ],
+  },
+  pirate: {
+    story: 'Has seen pipelines sink. Keeps a patch over the eye that looked at the logs for too long.',
+    specs: [
+      ['Material', 'Natural rubber'],
+      ['Height', '11 cm'],
+      ['Squeak', 'Arr'],
+      ['Floats', 'Mostly'],
+    ],
+  },
+  astronaut: {
+    story: 'Certified in zero gravity, where every test is flaky and nobody can hear you scream.',
+    specs: [
+      ['Material', 'Space-grade rubber'],
+      ['Height', '12 cm'],
+      ['Squeak', 'Muffled'],
+      ['Floats', 'In space'],
+    ],
+  },
+  flaky: {
+    story: 'Passes when you watch, fails when you blink. Comes with a retry policy and a lot of excuses.',
+    specs: [
+      ['Material', 'Natural rubber'],
+      ['Height', '10 cm'],
+      ['Squeak', 'Intermittent'],
+      ['Floats', 'Sometimes'],
+    ],
+  },
+  hotfix: {
+    story: 'Merged on Friday at 4:59 pm, straight to production. Bring snacks, you are on call.',
+    specs: [
+      ['Material', 'Natural rubber'],
+      ['Height', '10 cm'],
+      ['Squeak', 'Urgent'],
+      ['Floats', 'For now'],
+    ],
+  },
+}
+export const catalogStock: Record<string, number> = {
+  classic: 40,
+  debug: 3,
+  pirate: 25,
+  astronaut: 12,
+  flaky: 7,
+  hotfix: 2,
+}
+
+export interface Review {
+  id: string
+  productId: string
+  author: string
+  rating: number
+  text: string
+  createdAt: string
+}
+
+export const seedReviews: Review[] = [
+  {
+    id: 'r-1',
+    productId: 'classic',
+    author: 'Ada A.',
+    rating: 5,
+    text: 'Found a race condition just by explaining it to this duck.',
+    createdAt: '2026-02-03',
+  },
+  {
+    id: 'r-2',
+    productId: 'debug',
+    author: 'Eddie E.',
+    rating: 4,
+    text: 'Listens well. Never interrupts. Better than most standups.',
+    createdAt: '2026-03-14',
+  },
+  {
+    id: 'r-3',
+    productId: 'debug',
+    author: 'Jane D.',
+    rating: 5,
+    text: 'Fixed a flaky test in ten minutes. The duck did nothing. Five stars.',
+    createdAt: '2026-04-01',
+  },
+  {
+    id: 'r-4',
+    productId: 'pirate',
+    author: 'Bob J.',
+    rating: 3,
+    text: 'Sank in the bath on the first run, floated on the retry.',
+    createdAt: '2026-04-20',
+  },
+  {
+    id: 'r-5',
+    productId: 'flaky',
+    author: 'Quinn T.',
+    rating: 2,
+    text: 'Arrived on Tuesday. Gone on Wednesday. Back on Friday.',
+    createdAt: '2026-11-30',
+  },
+]

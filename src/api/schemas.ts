@@ -61,6 +61,33 @@ export const ExportJob = z.strictObject({
   downloadUrl: z.string().nullable(),
 })
 
+export const Review = z.strictObject({
+  id: z.string().regex(/^r-[a-z0-9-]+$/),
+  productId: z.string(),
+  author: z.string(),
+  rating: z.number().int().min(1).max(5),
+  text: z.string().min(3).max(500),
+  createdAt: z.iso.date(),
+})
+
+export const ReviewList = z.strictObject({
+  productId: z.string(),
+  average: z.number().min(1).max(5).nullable(),
+  count: z.number().int().nonnegative(),
+  reviews: z.array(Review),
+})
+
+// schema.org Product as the product page embeds it (JSON-LD). Price is a string, as schema.org recommends.
+export const ProductJsonLd = z.object({
+  '@type': z.literal('Product'),
+  sku: z.string(),
+  name: z.string(),
+  description: z.string(),
+  image: z.string(),
+  offers: z.object({ price: z.union([z.string(), z.number()]), priceCurrency: z.string(), availability: z.url() }),
+  aggregateRating: z.object({ ratingValue: z.number(), reviewCount: z.number().int() }).optional(),
+})
+
 export const SalaryCase = z.object({
   id: z.string().regex(/^SAL-\d{3}$/),
   role: z.enum(['ENGINEER', 'DESIGNER', 'MANAGER']),

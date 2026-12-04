@@ -16,8 +16,8 @@ test.describe('Focus order (2.4.3)', { tag: '@a11y' }, () => {
       'Deals',
       'Cart 0',
       'Log in',
+      'Classic Duck',
       'Add to cart',
-      'Quick view Classic Duck',
     ])
   })
 

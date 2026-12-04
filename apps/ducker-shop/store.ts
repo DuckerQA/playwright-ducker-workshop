@@ -13,11 +13,14 @@ import {
   type ShippingMethod,
   type User,
   type UserStatus,
+  seedReviews,
+  type Review,
 } from './data.ts'
 
 export const users: User[] = seedUsers.map((u) => ({ ...u }))
 
 export const findProduct = (id: unknown) => products.find((p) => p.id === id)
+export const reviews: Review[] = seedReviews.map((r) => ({ ...r }))
 export const findUser = (id: unknown) => users.find((u) => u.id === id)
 
 export const publicUser = ({ id, email, name, role, status, plan, createdAt }: User) => ({
@@ -320,4 +323,37 @@ function minimalPdf(text: string) {
   pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
   return Buffer.from(pdf, 'latin1')
+}
+
+// --- Reviews ---
+
+export const reviewsOf = (productId: string) => reviews.filter((r) => r.productId === productId)
+
+export function ratingOf(productId: string) {
+  const list = reviewsOf(productId)
+  const average = list.length ? Math.round((list.reduce((sum, r) => sum + r.rating, 0) / list.length) * 10) / 10 : null
+  return { average, count: list.length }
+}
+
+export function validateReview(input: Record<string, unknown>) {
+  const details: FieldError[] = []
+  const rating = Number(input.rating)
+  if (!bugs.has('review-rating-unvalidated') && !(Number.isInteger(rating) && rating >= 1 && rating <= 5))
+    details.push({ field: 'rating', message: 'Pick 1 to 5 stars' })
+  const text = typeof input.text === 'string' ? input.text.trim() : ''
+  if (text.length < 3 || text.length > 500) details.push({ field: 'text', message: 'Must be 3 to 500 characters' })
+  return { details, rating, text }
+}
+
+export function addReview(user: User, productId: string, rating: number, text: string) {
+  const review: Review = {
+    id: `r-${randomUUID().slice(0, 8)}`,
+    productId,
+    author: user.name,
+    rating,
+    text,
+    createdAt: isoDay(new Date()),
+  }
+  reviews.push(review)
+  return review
 }

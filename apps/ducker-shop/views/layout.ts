@@ -52,7 +52,7 @@ const bugBanner = ({ bugs }: ViewContext) =>
     ? `<div class="bug-banner" role="note"><strong>Seeded bugs on:</strong> ${[...bugs].map((b) => `<code>${b}</code>`).join(' ')}</div>`
     : ''
 
-export function layout(ctx: ViewContext, title: string, body: string, scripts = '') {
+export function layout(ctx: ViewContext, title: string, body: string, scripts = '', head = '') {
   const { t, user } = ctx
   const adminLink = user && user.role !== 'user' ? '<a href="/admin/users">Users</a>' : ''
   const account = user
@@ -68,7 +68,7 @@ export function layout(ctx: ViewContext, title: string, body: string, scripts = 
   <title>${esc(title)} - Ducker Shop</title>
   <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  ${bugStyles(ctx)}
+  ${head}${bugStyles(ctx)}
 </head>
 <body>
   <a class="skip-link" href="#main">${t.skipLink}</a>
@@ -118,6 +118,8 @@ const FIELD_LABELS: Record<string, [label: string, inputId: string]> = {
   cardNumber: ['Card number', 'cardNumber'],
   'shippingAddress.name': ['Full name', 'name'],
   'shippingAddress.address': ['Address', 'address'],
+  rating: ['Rating', 'rating-5'],
+  text: ['Your review', 'review-text'],
 }
 
 // Error summary at the top of a form; each entry links to its field (GOV.UK pattern)

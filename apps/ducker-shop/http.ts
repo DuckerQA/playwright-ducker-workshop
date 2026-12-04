@@ -75,6 +75,7 @@ export function requirePage(...roles: Role[]) {
       res.status(403).send(messagePage(view(req), 'Access denied', "You don't have access to this page."))
       return
     }
+    res.locals.user = s.user
     next()
   }
 }

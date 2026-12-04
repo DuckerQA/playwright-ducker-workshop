@@ -20,7 +20,7 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
         <span class="sku" aria-hidden="true">No. ${String(i + 1).padStart(2, '0')}</span>
         <img src="/img/${p.id}"${alt} width="160" height="160">
       </div>
-      <h2 id="product-${p.id}">${esc(p.name)}</h2>${newArrivals.has(p.id) ? '\n      <p class="new-tag">New</p>' : ''}
+      <h2 id="product-${p.id}"><a href="/products/${p.id}">${esc(p.name)}</a></h2>${newArrivals.has(p.id) ? '\n      <p class="new-tag">New</p>' : ''}
       <p>${esc(p.description)}</p>
       <p class="price">${money(p.price)}</p>
       <form method="post" action="/cart/add">
