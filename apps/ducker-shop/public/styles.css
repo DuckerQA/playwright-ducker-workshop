@@ -1439,3 +1439,86 @@ textarea:focus-visible {
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+/* ---------- Pickup map ---------- */
+
+.pickup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.pickup-map {
+  height: 22rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* The map sits on top of Leaflet's own stacking contexts: keep it under the sticky header */
+.pickup-map.leaflet-container {
+  z-index: 0;
+  font: inherit;
+}
+
+.pickup-details {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pickup-details h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+}
+
+.pickup-details p {
+  margin: 0.2rem 0;
+}
+
+.pickup-list button[aria-pressed='true'] {
+  font-weight: 800;
+  text-decoration-thickness: 3px;
+}
+
+@media (max-width: 720px) {
+  .pickup-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .pickup-map {
+    height: 16rem;
+  }
+}
+
+/* ---------- Sitemap ---------- */
+
+.sitemap-list {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sitemap-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+
+.sitemap-list a {
+  font-family: var(--mono);
+}
+
+.sitemap-list span {
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}

@@ -7,6 +7,8 @@ const PickupPoints = z.array(
     id: z.string(),
     name: z.string(),
     city: z.string(),
+    address: z.string(),
+    hours: z.string(),
     lat: z.number(),
     lng: z.number(),
     distanceKm: z.number().int().nonnegative(),

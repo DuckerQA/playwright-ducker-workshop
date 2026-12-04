@@ -1,6 +1,6 @@
 # Playwright Ducker Workshop
 
-Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 56 bugs you can switch on.
+Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 57 bugs you can switch on.
 
 The idea: every test here has to prove that it can fail. Each seeded bug names the spec that should catch it, and CI turns the bugs on one at a time to check that those specs go red.
 
@@ -24,7 +24,8 @@ Server-rendered Express app that works without JavaScript. Checkout and analytic
 
 - **Shop:** products with a product page (photos, quantity, specs, reviews, SEO metadata and JSON-LD), cart, checkout with shipping methods, delivery date, discount code (`DUCK10`) and sandbox cards (`4242...` approved, `4000000000000002` declined, `4000000000009995` insufficient funds), order confirmation, analytics event.
 - **Accounts:** roles `user` / `editor` / `admin`, TOTP 2FA for the admin, session expiry, account dashboard, admin users table (filter, change role, delete).
-- **Store finder** (`/pickup`): pickup points sorted by distance from the browser's geolocation, with a server-side city picker when JS or location access is missing. API: `/api/pickup-points?lat=&lng=`.
+- **Store finder** (`/pickup`): a Leaflet map with a keyboard-usable pin per pickup point, points sorted by distance from the browser's geolocation, and a server-side city picker when JS or location access is missing. Map tiles come from OpenStreetMap (`MAP_TILES` overrides the URL); in tests an auto fixture serves one local tile, so no test touches the tile server. API: `/api/pickup-points?lat=&lng=`.
+- **All pages and test accounts:** `/sitemap` lists every page, the demo accounts with their passwords, the admin's 2FA secret, the sandbox cards and the discount code.
 - **Browser storage:** a wishlist in IndexedDB (`/wishlist`), a service worker (static files cache-first, offline page), and logout sends `Clear-Site-Data`. Tests block service workers except in `tests/storage/service-worker.spec.ts`.
 - **Other:** English and German (`Accept-Language` or `?lang=de`), `/internal/status` behind HTTP Basic auth.
 - **Deals** (`/deals`, client-rendered): a flash-sale countdown to midnight UTC, loading and error states, one automatic retry, offline banner, search, live stock over WebSocket, a GraphQL widget and a slow third-party chat script.
@@ -123,6 +124,7 @@ Each test that creates or counts data gets its own fresh customer (`customer`, `
 | `product-404-crash`          | An unknown product URL answers 500 instead of a 404 page                                              | `tests/product/product-page.spec.ts`                 | product-page (planned)                                                                                 |
 | `review-rating-unvalidated`  | The reviews API accepts any rating (0, 6, 2.5), so the average can leave the 1-5 range                | `tests/api/reviews.api.spec.ts`                      | product-page (planned)                                                                                 |
 | `geo-swapped`                | The store finder sends longitude as latitude and the other way round, so the "nearest" point is wrong | `tests/geo/pickup.spec.ts`                           | [simulating-geolocations](https://ducker-website.vercel.app/blog/simulating-geolocations/)             |
+| `map-marker-off-by-one`      | Clicking a pin on the pickup map shows the details of the next pickup point in the list               | `tests/geo/pickup-map.spec.ts`                       | [simulating-geolocations](https://ducker-website.vercel.app/blog/simulating-geolocations/)             |
 | `geo-denied-hangs`           | When location access is denied, the store finder says "Finding your location…" forever                | `tests/geo/pickup.spec.ts`                           | [simulating-geolocations](https://ducker-website.vercel.app/blog/simulating-geolocations/)             |
 | `sale-local-midnight`        | The flash-sale countdown runs to midnight in the shopper's time zone instead of midnight UTC          | `tests/clock/flash-sale.spec.ts`                     | [flaky-tests-and-timeouts](https://ducker-website.vercel.app/blog/flaky-tests-and-timeouts/)           |
 | `promo-layout-shift`         | The home page promo bar starts empty and pushes the whole page down when its text arrives (CLS)       | `tests/performance/web-vitals.spec.ts`               | web-vitals (planned)                                                                                   |

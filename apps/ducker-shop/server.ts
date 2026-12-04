@@ -35,6 +35,8 @@ app.disable('x-powered-by')
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, 'public')))
+// Map library, served from node_modules: no CDN, so the shop also works offline
+app.use('/vendor/leaflet', express.static(path.join(import.meta.dirname, '../../node_modules/leaflet/dist')))
 
 // Extensions that live outside this repo (e.g. extra bugs for blind testing):
 //   SHOP_PLUGINS=/abs/path/plugin.mjs npm run shop

@@ -23,6 +23,7 @@ import { internalStatusPage, userDetailPage, usersPage } from '../views/admin.ts
 import { loginPage, totpPage } from '../views/auth.ts'
 import { checkoutPage } from '../views/checkout.ts'
 import { messagePage } from '../views/layout.ts'
+import { sitemapPage } from '../views/sitemap.ts'
 import { cartPage, homePage, productImage, wishlistPage } from '../views/shop.ts'
 import { addToCart, cartLines, clearCart } from './cart.ts'
 
@@ -125,6 +126,10 @@ pages.get('/orders/:id', requirePage(), (req, res) => {
     return
   }
   res.send(orderPage(view(req), order))
+})
+
+pages.get('/sitemap', (req, res) => {
+  res.send(sitemapPage(view(req)))
 })
 
 pages.get('/wishlist', (req, res) => {

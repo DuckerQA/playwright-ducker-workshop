@@ -36,6 +36,17 @@ test.describe('Visual regression', { tag: '@visual' }, () => {
     })
   })
 
+  test('pickup page with the map', async ({ page, pickupPage }) => {
+    // Tiles come from tests/data/map-tile.png (auto fixture), so the map looks the same on every run
+    await pickupPage.goto()
+    await expect(pickupPage.map.locator('img.leaflet-tile-loaded').first()).toBeVisible()
+    await pickupPage.choose('Berlin Bath House').click()
+    await expect(pickupPage.details).toBeVisible()
+    // The click scrolled the page: a full-page capture of a scrolled page paints the sticky header mid-page
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(page).toHaveScreenshot('pickup.png', { fullPage: true })
+  })
+
   test.describe('on a phone', () => {
     test.use({ viewport: { width: 390, height: 844 } })
 

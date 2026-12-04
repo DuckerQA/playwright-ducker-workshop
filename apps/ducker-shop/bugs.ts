@@ -259,6 +259,11 @@ export const BUGS = {
     article: 'simulating-geolocations',
     caughtBy: 'tests/geo/pickup.spec.ts',
   },
+  'map-marker-off-by-one': {
+    description: 'Clicking a pin on the pickup map shows the details of the next pickup point in the list',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup-map.spec.ts',
+  },
   'geo-denied-hangs': {
     description: 'When location access is denied, the store finder says "Finding your location…" forever',
     article: 'simulating-geolocations',

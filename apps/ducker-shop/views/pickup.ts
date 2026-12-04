@@ -1,5 +1,5 @@
 import { clientBugs } from '../bugs.ts'
-import { pickupPoints } from '../data.ts'
+import { mapTiles, pickupPoints } from '../data.ts'
 import { esc, layout, type ViewContext } from './layout.ts'
 
 export interface PickupResult {
@@ -16,7 +16,11 @@ export const pickupList = (points: PickupResult['points']) =>
     .join('')
 
 export function pickupPage(ctx: ViewContext, result?: PickupResult) {
-  const config = JSON.stringify(clientBugs([...ctx.bugs].filter((b) => b.startsWith('geo-'))))
+  const config = JSON.stringify({
+    ...clientBugs([...ctx.bugs].filter((b) => b.startsWith('geo-') || b.startsWith('map-'))),
+    tiles: mapTiles,
+    points: pickupPoints,
+  })
   return layout(
     ctx,
     'Pickup points',
@@ -32,9 +36,19 @@ export function pickupPage(ctx: ViewContext, result?: PickupResult) {
         <button type="submit" class="secondary">Show nearest</button>
       </form>
     </div>
+    <div class="pickup-layout">
+      <div id="pickup-map" class="pickup-map" role="region" aria-label="Map of pickup points" hidden></div>
+      <section id="pickup-details" class="pickup-details" aria-label="Selected pickup point" hidden>
+        <h2 id="pickup-details-title"></h2>
+        <p id="pickup-details-address"></p>
+        <p id="pickup-details-hours"></p>
+      </section>
+    </div>
     <p role="status" id="pickup-status" class="status">${result ? `Nearest to ${esc(result.from)}` : ''}</p>
     <ol id="pickup-list" class="pickup-list" aria-label="Pickup points">${result ? pickupList(result.points) : ''}</ol>
     <script id="pickup-config" type="application/json">${config}</script>`,
-    `<script src="/pickup.js" defer></script>`,
+    `<script src="/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/pickup.js" defer></script>`,
+    '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">',
   )
 }

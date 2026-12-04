@@ -224,12 +224,62 @@ export const seedReviews: Review[] = [
   },
 ]
 
-// Pickup points for the store finder (/pickup): sorted by distance from the shopper
+// Pickup points for the store finder (/pickup): sorted by distance from the shopper, shown on a map
+// Map tiles: OpenStreetMap by default. MAP_TILES overrides the URL template (tests replace the tiles anyway).
+export const mapTiles = process.env.MAP_TILES ?? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const pickupPoints = [
-  { id: 'waw', name: 'Warsaw Duck Pond', city: 'Warsaw', lat: 52.2297, lng: 21.0122 },
-  { id: 'krk', name: 'Kraków Quack Corner', city: 'Kraków', lat: 50.0647, lng: 19.945 },
-  { id: 'ber', name: 'Berlin Bath House', city: 'Berlin', lat: 52.52, lng: 13.405 },
-  { id: 'lon', name: 'London Rubber Dock', city: 'London', lat: 51.5074, lng: -0.1278 },
-  { id: 'lis', name: 'Lisbon Float Point', city: 'Lisbon', lat: 38.7223, lng: -9.1393 },
-  { id: 'nyc', name: 'New York Squeak Hub', city: 'New York', lat: 40.7128, lng: -74.006 },
+  {
+    id: 'waw',
+    name: 'Warsaw Duck Pond',
+    city: 'Warsaw',
+    address: 'Nowy Świat 12',
+    hours: 'Mon-Sat 9:00-19:00',
+    lat: 52.2297,
+    lng: 21.0122,
+  },
+  {
+    id: 'krk',
+    name: 'Kraków Quack Corner',
+    city: 'Kraków',
+    address: 'Floriańska 7',
+    hours: 'Mon-Fri 10:00-18:00',
+    lat: 50.0647,
+    lng: 19.945,
+  },
+  {
+    id: 'ber',
+    name: 'Berlin Bath House',
+    city: 'Berlin',
+    address: 'Alexanderplatz 3',
+    hours: 'Mon-Sat 8:00-20:00',
+    lat: 52.52,
+    lng: 13.405,
+  },
+  {
+    id: 'lon',
+    name: 'London Rubber Dock',
+    city: 'London',
+    address: '21 Canal Walk',
+    hours: 'Every day 9:00-17:00',
+    lat: 51.5074,
+    lng: -0.1278,
+  },
+  {
+    id: 'lis',
+    name: 'Lisbon Float Point',
+    city: 'Lisbon',
+    address: 'Rua Augusta 40',
+    hours: 'Tue-Sun 11:00-19:00',
+    lat: 38.7223,
+    lng: -9.1393,
+  },
+  {
+    id: 'nyc',
+    name: 'New York Squeak Hub',
+    city: 'New York',
+    address: '88 Pier Street',
+    hours: 'Every day 8:00-22:00',
+    lat: 40.7128,
+    lng: -74.006,
+  },
 ]
