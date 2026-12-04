@@ -1,6 +1,6 @@
 # Playwright Ducker Workshop
 
-Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 55 bugs you can switch on.
+Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 56 bugs you can switch on.
 
 The idea: every test here has to prove that it can fail. Each seeded bug names the spec that should catch it, and CI turns the bugs on one at a time to check that those specs go red.
 
@@ -129,6 +129,7 @@ Each test that creates or counts data gets its own fresh customer (`customer`, `
 | `wishlist-survives-logout`   | Logging out keeps the wishlist (IndexedDB) and caches, so the next person on the computer sees them   | `tests/storage/wishlist.spec.ts`                     | [storage-service-workers-cache](https://ducker-website.vercel.app/blog/storage-service-workers-cache/) |
 | `sw-caches-pages`            | The service worker caches pages too, so an expired session still shows the account page from cache    | `tests/storage/service-worker.spec.ts`               | [storage-service-workers-cache](https://ducker-website.vercel.app/blog/storage-service-workers-cache/) |
 | `webkit-date-format`         | Checkout fails in Safari only: an old user-agent "fix" sends the delivery date as dd/mm/yyyy          | `tests/checkout/critical-path.spec.ts` (webkit only) | [cross-browser-playwright](https://ducker-website.vercel.app/blog/cross-browser-playwright/)           |
+| `card-shadow-lost`           | Product cards lose their offset shadow: every functional test passes, only a screenshot sees it       | `tests/visual/pages.visual.spec.ts` (visual only)    | [visual-regression-playwright](https://ducker-website.vercel.app/blog/visual-regression-playwright/)   |
 
 <!-- bugs:end -->
 
@@ -158,10 +159,13 @@ After upgrading Playwright, run `init-agents` again and diff the agent files: th
 
 ## Docker
 
-Visual baselines must be created on Linux, in the same image as CI:
+Visual baselines must be created on Linux, in the same image as CI. The `visual` project (`tests/visual`, tag `@visual`) only exists on Linux, so on macOS the suite and fault injection skip it and say so.
 
 ```bash
-docker compose run --rm tests
+docker compose run --rm tests                                                        # the whole suite, as CI runs it
+docker compose run --rm tests npx playwright test --project=visual --update-snapshots # after an intended UI change
 ```
+
+Review new baselines before committing them: a baseline that captured a bug makes the bug the expected result.
 
 The image tag (`mcr.microsoft.com/playwright:v1.65.0-noble`) must match the exact `@playwright/test` version in `package.json`.

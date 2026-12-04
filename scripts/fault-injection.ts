@@ -15,7 +15,14 @@ import os from 'node:os'
 import { BUGS, type BugId } from '../apps/ducker-shop/bugs.ts'
 import { runPlaywright } from './lib/run-playwright.ts'
 
-const selected = (process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BUGS)) as BugId[]
+const requested = (process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BUGS)) as BugId[]
+// Bugs whose spec only runs on one OS (visual baselines are Linux-only) are skipped elsewhere and reported as such
+const platformOf = (id: BugId): string | undefined => {
+  const bug = BUGS[id]
+  return 'platform' in bug ? bug.platform : undefined
+}
+const skipped = requested.filter((id) => (platformOf(id) ?? process.platform) !== process.platform)
+const selected = requested.filter((id) => !skipped.includes(id))
 // Each run starts its own shop and browsers: keep the total load reasonable
 const concurrency = Number(process.env.FI_CONCURRENCY ?? Math.max(1, Math.floor(os.cpus().length / 3)))
 
@@ -80,8 +87,11 @@ await Promise.all(Array.from({ length: concurrency }, worker))
 const ids = (outcome: Outcome) => rows.filter((r) => r.outcome === outcome).map((r) => r.id)
 const caught = ids('caught').length
 console.log(`\n${caught}/${rows.length} seeded bugs caught`)
+if (skipped.length) {
+  console.log(`Skipped on ${process.platform}: ${skipped.map((id) => `${id} (${platformOf(id)} only)`).join(', ')}`)
+}
 if (process.env.FI_REPORT) {
-  const report = { caught, total: rows.length, survived: ids('SURVIVED'), broken: ids('BROKEN') }
+  const report = { caught, total: rows.length, survived: ids('SURVIVED'), broken: ids('BROKEN'), skipped }
   fs.writeFileSync(process.env.FI_REPORT, JSON.stringify(report, null, 2))
 }
 if (ids('SURVIVED').length) {

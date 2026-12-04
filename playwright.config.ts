@@ -20,6 +20,11 @@ export default defineConfig({
         ['json', { outputFile: 'test-results/results.json' }],
       ]
     : [['list'], ['html', { open: 'never' }]],
+  // Visual baselines live next to the specs and are made on Linux only (the CI image): docker compose run --rm tests
+  snapshotPathTemplate: '{testDir}/{testFileDir}/__screenshots__/{testFileName}/{arg}{ext}',
+  expect: {
+    toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css' },
+  },
   captureGitInfo: { commit: true, diff: CI },
   use: {
     baseURL: env.baseURL,
@@ -32,7 +37,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'setup', testMatch: /setup\/.*\.setup\.ts/ },
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'] },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'], grepInvert: /@visual/ },
+    // Screenshots are compared against Linux baselines (the CI image), so this project exists on Linux only
+    ...(process.platform === 'linux'
+      ? [{ name: 'visual', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'], grep: /@visual/ }]
+      : []),
     // Other engines run only the @cross subset; the full suite on every engine rarely finds more
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, dependencies: ['setup'], grep: /@cross/ },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, dependencies: ['setup'], grep: /@cross/ },

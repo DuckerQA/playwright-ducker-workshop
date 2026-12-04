@@ -295,6 +295,15 @@ export const BUGS = {
     // Only WebKit takes the broken branch, so fault injection runs this spec there
     project: 'webkit',
   },
+  // --- Visual ---
+  'card-shadow-lost': {
+    description: 'Product cards lose their offset shadow: every functional test passes, only a screenshot sees it',
+    article: 'visual-regression-playwright',
+    caughtBy: 'tests/visual/pages.visual.spec.ts',
+    // Baselines are rendered on Linux (the CI image): the visual project only exists there
+    project: 'visual',
+    platform: 'linux',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS

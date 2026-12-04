@@ -22,6 +22,7 @@ function bugStyles({ bugs }: ViewContext) {
     bugs.has('hover-contrast') && 'button:hover { background: #d6d2c4; border-color: #d6d2c4; }',
     bugs.has('focus-outline-none') && '.product-card button:focus-visible { outline: none; }',
     bugs.has('css-order') && '.product-grid .product-card:first-child { order: 99; }',
+    bugs.has('card-shadow-lost') && '.product-card { box-shadow: none; }',
   ].filter(Boolean)
   return css.length ? `<style>${css.join(' ')}</style>` : ''
 }
