@@ -11,7 +11,7 @@ const focusable = () => [...dialog.querySelectorAll('button, [href], input:not([
 
 function open(product, button) {
   opener = button
-  document.getElementById('quick-view-image').src = `/img/${product.id}.svg`
+  document.getElementById('quick-view-image').src = `/img/${product.id}`
   document.getElementById('quick-view-title').textContent = product.name
   document.getElementById('quick-view-description').textContent = product.description
   document.getElementById('quick-view-price').textContent = money(product.price)

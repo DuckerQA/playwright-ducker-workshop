@@ -102,7 +102,7 @@ Each test that creates or counts data gets its own fresh customer (`customer`, `
 | `export-empty`               | The CSV export contains only the header row, no orders                                                | `tests/account/exports.spec.ts`                |
 | `salary-wrong-currency`      | Salary bands for Germany are shown in USD instead of EUR                                              | `tests/data-driven/salary.spec.ts`             |
 | `register-duplicate-allowed` | Registration accepts an email that already exists if the case differs                                 | `tests/data-driven/register.spec.ts`           |
-| `alt-filename`               | Product images use the file name as alt text ("debug.svg")                                            | `tests/a11y/images.spec.ts`                    |
+| `alt-filename`               | Product images use the file name as alt text ("debug.webp")                                           | `tests/a11y/images.spec.ts`                    |
 | `hover-contrast`             | Buttons drop to about 1.5:1 contrast on hover (axe only checks the resting state)                     | `tests/a11y/contrast.spec.ts`                  |
 | `ghost-label`                | The Cart link is labelled "Shopping bag" for screen readers while it shows "Cart" (WCAG 2.5.3)        | `tests/a11y/aria-snapshots.spec.ts`            |
 | `modal-no-trap`              | Tab moves out of the open Quick view dialog into the page behind it                                   | `tests/a11y/focus.spec.ts`                     |

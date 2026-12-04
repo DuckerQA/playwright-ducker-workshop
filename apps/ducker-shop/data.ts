@@ -28,7 +28,22 @@ export const products: Product[] = [
   { id: 'debug', name: 'Debug Duck', description: 'Listens while you explain the bug.', price: 14.5, color: '#4caf50' },
   { id: 'pirate', name: 'Pirate Duck', description: 'Sails through flaky pipelines.', price: 12, color: '#37474f' },
   { id: 'astronaut', name: 'Astronaut Duck', description: 'Tested in zero gravity.', price: 19.99, color: '#90a4ae' },
+  {
+    id: 'flaky',
+    name: 'Flaky Duck',
+    description: 'Passes on Tuesdays. Fails when you watch.',
+    price: 13.49,
+    color: '#9b5de5',
+  },
+  { id: 'hotfix', name: 'Hotfix Duck', description: 'Ships Friday at 4:59 pm.', price: 17.99, color: '#f15bb5' },
 ]
+
+// New arrivals get a badge and are not on the deals page yet
+export const newArrivals = new Set(['flaky', 'hotfix'])
+
+// Products with a photo (public/img/<id>.webp); the rest are drawn as SVG
+const photos = new Set(['debug', 'pirate', 'flaky', 'hotfix'])
+export const imageFile = (id: string) => (photos.has(id) ? `${id}.webp` : `${id}.svg`)
 
 // Demo accounts. The passwords are public on purpose: tests read them from .env (see .env.example)
 const seed = (id: string, email: string, name: string, role: Role, status: UserStatus, createdAt: string): User => ({
@@ -67,12 +82,14 @@ export const declinedCards: Record<string, string> = {
 }
 
 // Deals: 20% off, with live stock pushed over WebSocket
-export const deals = products.map((p) => ({
-  id: p.id,
-  name: p.name,
-  price: Math.round(p.price * 80) / 100,
-  was: p.price,
-}))
+export const deals = products
+  .filter((p) => !newArrivals.has(p.id))
+  .map((p) => ({
+    id: p.id,
+    name: p.name,
+    price: Math.round(p.price * 80) / 100,
+    was: p.price,
+  }))
 export const initialStock: Record<string, number> = { classic: 12, debug: 3, pirate: 0, astronaut: 7 }
 
 export type Currency = 'GBP' | 'USD' | 'EUR' | 'PLN'

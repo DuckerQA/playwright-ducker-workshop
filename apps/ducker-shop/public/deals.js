@@ -29,7 +29,7 @@ function render(deals) {
       const card = document.createElement('article')
       card.className = 'product-card'
       card.setAttribute('aria-labelledby', `deal-${deal.id}`)
-      card.innerHTML = `<div class="product-media"><img src="/img/${deal.id}.svg" alt="" width="160" height="160"></div>
+      card.innerHTML = `<div class="product-media"><img src="/img/${deal.id}" alt="" width="160" height="160"></div>
         <h2 id="deal-${deal.id}"></h2>
         <p class="price"><span class="visually-hidden">Now </span>${money(deal.price)} <s><span class="visually-hidden">was </span>${money(deal.was)}</s></p>
         <p data-testid="stock" data-stock-for="${deal.id}"></p>`

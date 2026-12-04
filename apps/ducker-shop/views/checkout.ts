@@ -40,7 +40,7 @@ export function checkoutPage(
       <ul class="summary-items">${lines
         .map(
           (l) => `
-        <li><img src="/img/${l.product.id}.svg" alt="" width="48" height="48"><span>${l.quantity} × ${esc(l.product.name)}</span><span>${money(l.product.price * l.quantity)}</span></li>`,
+        <li><img src="/img/${l.product.id}" alt="" width="48" height="48"><span>${l.quantity} × ${esc(l.product.name)}</span><span>${money(l.product.price * l.quantity)}</span></li>`,
         )
         .join('')}
       </ul>

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
 import { Router } from 'express'
 import { bugs } from '../bugs.ts'
-import { internalCredentials, products } from '../data.ts'
+import { imageFile, internalCredentials, products } from '../data.ts'
 import { body, cookies, field, requirePage, safeNext, sessionOf, setSessionCookie, userOf, view } from '../http.ts'
 import {
   createSession,
@@ -47,6 +48,18 @@ pages.get('/img/:id.svg', (req, res) => {
     return
   }
   res.type('image/svg+xml').send(productImage(product))
+})
+
+// One URL per product image: the photo if there is one, otherwise the SVG
+pages.get('/img/:id', (req, res) => {
+  const product = findProduct(req.params.id)
+  if (!product) {
+    res.sendStatus(404)
+    return
+  }
+  const file = imageFile(product.id)
+  if (file.endsWith('.svg')) res.type('image/svg+xml').send(productImage(product))
+  else res.sendFile(path.join(import.meta.dirname, '../public/img', file))
 })
 
 // --- Cart and checkout ---

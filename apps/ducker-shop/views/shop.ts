@@ -1,5 +1,5 @@
 import { clientBugs } from '../bugs.ts'
-import type { Product } from '../data.ts'
+import { imageFile, newArrivals, type Product } from '../data.ts'
 import { esc, layout, money, type ViewContext } from './layout.ts'
 
 export interface CartLine {
@@ -13,14 +13,14 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
     .map((p, i) => {
       const alt = ctx.bugs.has('alt-missing')
         ? ''
-        : ` alt="${ctx.bugs.has('alt-filename') ? `${p.id}.svg` : esc(p.name)}"`
+        : ` alt="${ctx.bugs.has('alt-filename') ? imageFile(p.id) : esc(p.name)}"`
       return `
     <article class="product-card" aria-labelledby="product-${p.id}">
       <div class="product-media" style="--tint: ${p.color}">
         <span class="sku" aria-hidden="true">No. ${String(i + 1).padStart(2, '0')}</span>
-        <img src="/img/${p.id}.svg"${alt} width="160" height="160">
+        <img src="/img/${p.id}"${alt} width="160" height="160">
       </div>
-      <h2 id="product-${p.id}">${esc(p.name)}</h2>
+      <h2 id="product-${p.id}">${esc(p.name)}</h2>${newArrivals.has(p.id) ? '\n      <p class="new-tag">New</p>' : ''}
       <p>${esc(p.description)}</p>
       <p class="price">${money(p.price)}</p>
       <form method="post" action="/cart/add">
@@ -48,9 +48,9 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
       </div>
       <div class="hero-art" aria-hidden="true">
         <span class="stamp">QA<b>Passed</b>No. 0451</span>
-        <img src="/img/debug.svg" alt="" width="200" height="200">
-        <img src="/img/classic.svg" alt="" width="260" height="260">
-        <img src="/img/pirate.svg" alt="" width="180" height="180">
+        <img src="/img/debug" alt="" width="200" height="200">
+        <img src="/img/flaky" alt="" width="260" height="260">
+        <img src="/img/hotfix" alt="" width="180" height="180">
       </div>
     </div>
     <div class="section-head" aria-hidden="true"><strong>The flock</strong><span>${products.length} ducks, all tested</span></div>

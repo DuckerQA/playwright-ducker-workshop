@@ -171,7 +171,7 @@ export const BUGS = {
   },
   // --- Wave 3: accessibility in depth ---
   'alt-filename': {
-    description: 'Product images use the file name as alt text ("debug.svg")',
+    description: 'Product images use the file name as alt text ("debug.webp")',
     article: 'missing-alt-text',
     caughtBy: 'tests/a11y/images.spec.ts',
   },
