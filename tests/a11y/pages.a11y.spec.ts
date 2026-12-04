@@ -7,6 +7,7 @@ const publicPages = [
   { name: 'register', path: '/register' },
   { name: 'salary band', path: '/careers/salary/gb/engineer' },
   { name: 'product', path: '/products/debug' },
+  { name: 'pickup points', path: '/pickup?city=waw' },
 ]
 
 test.describe('Accessibility scan (axe, WCAG 2.2 AA)', { tag: '@a11y' }, () => {

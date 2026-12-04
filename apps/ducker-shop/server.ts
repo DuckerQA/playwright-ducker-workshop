@@ -14,6 +14,7 @@ import { view } from './http.ts'
 import * as store from './store.ts'
 import { api } from './routes/api.ts'
 import { pages } from './routes/pages.ts'
+import { pickupPages } from './routes/pickup.ts'
 import { productPages } from './routes/products.ts'
 import { careersPages } from './routes/careers.ts'
 import { dealsPages } from './routes/deals.ts'
@@ -46,6 +47,7 @@ for (const file of (process.env.SHOP_PLUGINS ?? '').split(',').filter(Boolean)) 
 app.use('/api', api)
 app.use(pages)
 app.use(productPages)
+app.use(pickupPages)
 app.use(dealsPages)
 app.use(careersPages)
 app.use(registerPages)

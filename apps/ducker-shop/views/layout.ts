@@ -90,7 +90,7 @@ ${body}
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a>. No real ducks are sold.</p>
+      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a>. No real ducks are sold. <a href="/pickup">Find a pickup point</a>.</p>
       <p>Sandbox cards: <code>4242 4242 4242 4242</code> approved, <code>4000 0000 0000 0002</code> declined.</p>
     </div>
   </footer>

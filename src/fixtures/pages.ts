@@ -7,6 +7,7 @@ import { DealsPage } from '@pages/DealsPage'
 import { HomePage } from '@pages/HomePage'
 import { LoginPage } from '@pages/LoginPage'
 import { OrderPage } from '@pages/OrderPage'
+import { PickupPage } from '@pages/PickupPage'
 import { ProductPage } from '@pages/ProductPage'
 import { RegisterPage } from '@pages/RegisterPage'
 import { SalaryPage } from '@pages/SalaryPage'
@@ -20,6 +21,7 @@ interface PageFixtures {
   accountPage: AccountPage
   checkoutPage: CheckoutPage
   orderPage: OrderPage
+  pickupPage: PickupPage
   productPage: ProductPage
   adminUsersPage: AdminUsersPage
   dealsPage: DealsPage
@@ -36,6 +38,7 @@ export const test = base.extend<PageFixtures>({
   accountPage: async ({ page }, use) => use(new AccountPage(page)),
   checkoutPage: async ({ page }, use) => use(new CheckoutPage(page)),
   orderPage: async ({ page }, use) => use(new OrderPage(page)),
+  pickupPage: async ({ page }, use) => use(new PickupPage(page)),
   productPage: async ({ page, strings }, use) => use(new ProductPage(page, strings)),
   adminUsersPage: async ({ page }, use) => use(new AdminUsersPage(page)),
   dealsPage: async ({ page }, use) => use(new DealsPage(page)),

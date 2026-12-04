@@ -252,6 +252,18 @@ export const BUGS = {
     article: 'product-page (planned)',
     caughtBy: 'tests/api/reviews.api.spec.ts',
   },
+  // --- Pickup points (geolocation) ---
+  'geo-swapped': {
+    description:
+      'The store finder sends longitude as latitude and the other way round, so the "nearest" point is wrong',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
+  },
+  'geo-denied-hangs': {
+    description: 'When location access is denied, the store finder says "Finding your location…" forever',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS

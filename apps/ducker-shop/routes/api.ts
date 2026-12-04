@@ -22,6 +22,7 @@ import { addToCart, cartItems, clearCart } from './cart.ts'
 import { careersApi } from './careers.ts'
 import { dealsApi } from './deals.ts'
 import { exportsApi } from './exports.ts'
+import { pickupApi } from './pickup.ts'
 import { productsApi } from './products.ts'
 
 export const api = Router()
@@ -214,6 +215,7 @@ api.use(dealsApi)
 api.use(careersApi)
 api.use(exportsApi)
 api.use(productsApi)
+api.use(pickupApi)
 
 api.use((_req, res) => {
   res.status(404).json({ error: 'Not found' })

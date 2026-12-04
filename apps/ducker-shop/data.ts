@@ -223,3 +223,13 @@ export const seedReviews: Review[] = [
     createdAt: '2026-11-30',
   },
 ]
+
+// Pickup points for the store finder (/pickup): sorted by distance from the shopper
+export const pickupPoints = [
+  { id: 'waw', name: 'Warsaw Duck Pond', city: 'Warsaw', lat: 52.2297, lng: 21.0122 },
+  { id: 'krk', name: 'Kraków Quack Corner', city: 'Kraków', lat: 50.0647, lng: 19.945 },
+  { id: 'ber', name: 'Berlin Bath House', city: 'Berlin', lat: 52.52, lng: 13.405 },
+  { id: 'lon', name: 'London Rubber Dock', city: 'London', lat: 51.5074, lng: -0.1278 },
+  { id: 'lis', name: 'Lisbon Float Point', city: 'Lisbon', lat: 38.7223, lng: -9.1393 },
+  { id: 'nyc', name: 'New York Squeak Hub', city: 'New York', lat: 40.7128, lng: -74.006 },
+]
