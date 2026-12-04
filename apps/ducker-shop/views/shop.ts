@@ -9,13 +9,14 @@ export interface CartLine {
 export function homePage(ctx: ViewContext, products: Product[], added?: Product) {
   const { t } = ctx
   const cards = products
-    .map((p) => {
+    .map((p, i) => {
       const alt = ctx.bugs.has('alt-missing')
         ? ''
         : ` alt="${ctx.bugs.has('alt-filename') ? `${p.id}.svg` : esc(p.name)}"`
       return `
     <article class="product-card" aria-labelledby="product-${p.id}">
       <div class="product-media" style="--tint: ${p.color}">
+        <span class="sku" aria-hidden="true">No. ${String(i + 1).padStart(2, '0')}</span>
         <img src="/img/${p.id}.svg"${alt} width="160" height="160">
       </div>
       <h2 id="product-${p.id}">${esc(p.name)}</h2>
@@ -45,11 +46,13 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
         </ul>
       </div>
       <div class="hero-art" aria-hidden="true">
+        <span class="stamp">QA<b>Passed</b>No. 0451</span>
         <img src="/img/debug.svg" alt="" width="200" height="200">
         <img src="/img/classic.svg" alt="" width="260" height="260">
         <img src="/img/pirate.svg" alt="" width="180" height="180">
       </div>
     </div>
+    <div class="section-head" aria-hidden="true"><strong>The flock</strong><span>${products.length} ducks, all tested</span></div>
     <p role="status" class="status">${added ? esc(t.added(added.name)) : ''}</p>
     <section class="product-grid" aria-label="${t.products}">${cards}
     </section>

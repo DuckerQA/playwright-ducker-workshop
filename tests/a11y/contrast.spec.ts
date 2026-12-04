@@ -37,14 +37,14 @@ test.describe('Colour contrast', { tag: '@a11y' }, () => {
     const resting = await colours(button)
 
     await button.hover()
-    // Wait until the hover style has applied (and any transition has finished)
     await expect(button).not.toHaveCSS('background-color', resting.background)
-    await expect(async () => {
-      const hovered = await colours(button)
-      expect(
-        contrastRatio(hovered.color, hovered.background),
-        `hover: ${hovered.color} on ${hovered.background}`,
-      ).toBeGreaterThanOrEqual(4.5)
-    }).toPass({ timeout: 2000 })
+    // Measure the end state. Mid-transition colours sit between dark and light and can pass
+    // by accident, so retrying until "good enough" would let a bad hover colour through.
+    await button.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+    const hovered = await colours(button)
+    expect(
+      contrastRatio(hovered.color, hovered.background),
+      `hover: ${hovered.color} on ${hovered.background}`,
+    ).toBeGreaterThanOrEqual(4.5)
   })
 })

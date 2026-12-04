@@ -34,6 +34,19 @@ const logoMark = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" 
 </svg>`
 
 // Shown only when the shop runs with BUGS=..., so manual explorers know what is broken on purpose
+// Decorative marquee: everything in it is said elsewhere on the page, so it stays out of the a11y tree.
+// Rendered twice so the CSS animation can loop at -50% without a jump.
+const tickerItems = [
+  'Every duck tested in Chromium, Firefox and WebKit',
+  'Quack responsibly',
+  'Ships with zero known bugs (unless you ask for some)',
+  'Rubber-duck debugging included',
+  'Flaky tests not accepted for returns',
+]
+const ticker = `<div class="ticker" aria-hidden="true"><div class="ticker-track">${[...tickerItems, ...tickerItems]
+  .map((item) => `<span>${item}</span>`)
+  .join('')}</div></div>`
+
 const bugBanner = ({ bugs }: ViewContext) =>
   bugs.size
     ? `<div class="bug-banner" role="note"><strong>Seeded bugs on:</strong> ${[...bugs].map((b) => `<code>${b}</code>`).join(' ')}</div>`
@@ -60,9 +73,10 @@ export function layout(ctx: ViewContext, title: string, body: string, scripts = 
 <body>
   <a class="skip-link" href="#main">${t.skipLink}</a>
   ${bugBanner(ctx)}
+  ${ticker}
   <header class="site-header">
     <div class="header-inner">
-    <a class="logo" href="/">${logoMark}<span>Ducker Shop</span></a>
+    <a class="logo" href="/">${logoMark}<span class="logo-name">Ducker Shop</span></a>
     <nav aria-label="Main">
       <a href="/">${t.products}</a>
       <a href="/deals">Deals</a>
