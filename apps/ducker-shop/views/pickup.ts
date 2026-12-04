@@ -35,7 +35,6 @@ export function pickupPage(ctx: ViewContext, result?: PickupResult) {
     <p role="status" id="pickup-status" class="status">${result ? `Nearest to ${esc(result.from)}` : ''}</p>
     <ol id="pickup-list" class="pickup-list" aria-label="Pickup points">${result ? pickupList(result.points) : ''}</ol>
     <script id="pickup-config" type="application/json">${config}</script>`,
-    `<script src="/bug-flags.js" defer></script>
-  <script src="/pickup.js" defer></script>`,
+    `<script src="/pickup.js" defer></script>`,
   )
 }

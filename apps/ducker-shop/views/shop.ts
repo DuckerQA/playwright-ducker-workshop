@@ -77,7 +77,6 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
       ...clientBugs([...ctx.bugs].filter((b) => b.startsWith('modal-'))),
       products: products.map(({ id, name, description, price }) => ({ id, name, description, price })),
     })}</script>
-  <script src="/bug-flags.js" defer></script>
   <script src="/quick-view.js" defer></script>
   <script src="/promo.js" defer></script>`,
   )
@@ -128,3 +127,15 @@ export function productImage(product: Product) {
   <path d="M20 142c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" fill="none" stroke="#2f6fb5" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
 </svg>`
 }
+
+export const wishlistPage = (ctx: ViewContext) =>
+  layout(
+    ctx,
+    'Wishlist',
+    `    <h1>Your wishlist</h1>
+    <p>Saved on this device only. Logging out clears it.</p>
+    <p role="status" id="wishlist-status" class="status"></p>
+    <ul id="wishlist-items" class="wishlist" aria-label="Saved ducks"></ul>
+    <p id="wishlist-fallback">The wishlist needs JavaScript. See <a href="/">all products</a>.</p>`,
+    '<script src="/wishlist.js" defer></script>',
+  )

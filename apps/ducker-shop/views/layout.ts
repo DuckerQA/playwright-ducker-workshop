@@ -1,4 +1,4 @@
-import { hideBugs, type BugId } from '../bugs.ts'
+import { clientBugs, hideBugs, type BugId } from '../bugs.ts'
 import type { User } from '../data.ts'
 import type { Lang, Strings } from '../i18n.ts'
 
@@ -94,6 +94,9 @@ ${body}
       <p>Sandbox cards: <code>4242 4242 4242 4242</code> approved, <code>4000 0000 0000 0002</code> declined.</p>
     </div>
   </footer>
+  <script id="sw-config" type="application/json">${JSON.stringify(clientBugs(ctx.bugs.has('sw-caches-pages') ? ['sw-caches-pages'] : []))}</script>
+  <script src="/bug-flags.js" defer></script>
+  <script src="/sw-register.js" defer></script>
   ${scripts}
 </body>
 </html>`

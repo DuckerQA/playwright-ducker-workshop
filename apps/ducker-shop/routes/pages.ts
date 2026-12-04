@@ -23,7 +23,7 @@ import { internalStatusPage, userDetailPage, usersPage } from '../views/admin.ts
 import { loginPage, totpPage } from '../views/auth.ts'
 import { checkoutPage } from '../views/checkout.ts'
 import { messagePage } from '../views/layout.ts'
-import { cartPage, homePage, productImage } from '../views/shop.ts'
+import { cartPage, homePage, productImage, wishlistPage } from '../views/shop.ts'
 import { addToCart, cartLines, clearCart } from './cart.ts'
 
 export const pages = Router()
@@ -127,6 +127,17 @@ pages.get('/orders/:id', requirePage(), (req, res) => {
   res.send(orderPage(view(req), order))
 })
 
+pages.get('/wishlist', (req, res) => {
+  res.send(wishlistPage(view(req)))
+})
+
+// Served by the service worker when a page can't be loaded
+pages.get('/offline', (req, res) => {
+  res.send(
+    messagePage(view(req), "You're offline", 'This page needs a connection. Your cart is safe, try again in a moment.'),
+  )
+})
+
 // --- Login, 2FA, logout ---
 
 pages.get('/login', (req, res) => {
@@ -173,6 +184,8 @@ pages.post('/login/verify', (req, res) => {
 pages.post('/logout', (req, res) => {
   sessions.delete(cookies(req).session ?? '')
   res.clearCookie('session', { path: '/' })
+  // Shared computers: the next person must not see this shopper's wishlist or cached files
+  if (!bugs.has('wishlist-survives-logout')) res.set('Clear-Site-Data', '"cache", "storage"')
   res.redirect(303, '/')
 })
 

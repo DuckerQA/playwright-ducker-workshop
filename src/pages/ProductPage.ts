@@ -12,6 +12,7 @@ export class ProductPage {
   readonly quantity: Locator
   readonly addToCartButton: Locator
   readonly status: Locator
+  readonly wishlistToggle: Locator
   readonly reviews: Locator
   readonly reviewItems: Locator
   readonly reviewText: Locator
@@ -30,6 +31,7 @@ export class ProductPage {
     this.quantity = product.getByLabel('Quantity')
     this.addToCartButton = product.getByRole('button', { name: strings.addToCart })
     this.status = page.getByRole('status')
+    this.wishlistToggle = product.getByRole('button', { name: /wishlist/ })
     this.reviews = page.getByRole('region', { name: 'Reviews' })
     this.reviewItems = this.reviews.getByRole('listitem')
     this.reviewText = this.reviews.getByRole('textbox', { name: 'Your review' })

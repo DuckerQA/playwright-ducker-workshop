@@ -1418,3 +1418,24 @@ textarea:focus-visible {
   padding: 0;
   border: 0;
 }
+
+/* ---------- Wishlist ---------- */
+
+#wishlist-toggle[aria-pressed='true'] {
+  background: var(--duck);
+}
+
+.wishlist {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 32rem;
+  padding: 0;
+  list-style: none;
+}
+
+.wishlist li {
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}

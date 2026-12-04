@@ -74,6 +74,8 @@ api.post('/auth/login', (req, res) => {
 api.post('/auth/logout', (req, res) => {
   if (!bugs.has('session-survives-logout')) sessions.delete(cookies(req).session ?? '')
   res.clearCookie('session', { path: '/' })
+  // Shared computers: the next person must not see this shopper's wishlist or cached files
+  if (!bugs.has('wishlist-survives-logout')) res.set('Clear-Site-Data', '"cache", "storage"')
   res.sendStatus(204)
 })
 

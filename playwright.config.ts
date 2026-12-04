@@ -26,6 +26,9 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     actionTimeout: 10_000,
+    // The shop registers a service worker. Requests it handles skip page.route, so mocks would silently stop
+    // working: block it everywhere, and let tests/storage/service-worker.spec.ts opt in.
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'setup', testMatch: /setup\/.*\.setup\.ts/ },

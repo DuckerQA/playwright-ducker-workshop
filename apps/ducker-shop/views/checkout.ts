@@ -64,7 +64,6 @@ export function checkoutPage(
     </div>`,
     `<script id="cart-data" type="application/json">${items}</script>
   <script id="checkout-bugs" type="application/json">${JSON.stringify(clientBugs([...ctx.bugs].filter((b) => b === 'payment-error-leak')))}</script>
-  <script src="/bug-flags.js" defer></script>
   <script src="/checkout.js" defer></script>`,
   )
 }

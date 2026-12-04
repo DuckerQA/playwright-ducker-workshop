@@ -122,6 +122,7 @@ export function productPage(
           </div>
           <button type="submit">${t.addToCart}</button>
         </form>
+        <button type="button" class="secondary" id="wishlist-toggle" aria-pressed="false" data-product="${esc(JSON.stringify({ id: product.id, name: product.name, price: product.price }))}" hidden>Save to wishlist</button>
         <p role="status" class="status">${added ? `Added ${added} × ${esc(product.name)} to your cart` : ''}</p>
         <dl class="specs">
           ${(details?.specs ?? []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('\n          ')}
@@ -134,7 +135,7 @@ export function productPage(
       <h3>Write a review</h3>
       ${reviewForm(ctx, product, form)}
     </section>`,
-    '',
+    '<script src="/wishlist.js" defer></script>',
     head,
   )
 }

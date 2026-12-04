@@ -276,6 +276,17 @@ export const BUGS = {
     article: 'web-vitals (planned)',
     caughtBy: 'tests/performance/web-vitals.spec.ts',
   },
+  // --- Storage and service worker ---
+  'wishlist-survives-logout': {
+    description: 'Logging out keeps the wishlist (IndexedDB) and caches, so the next person on the computer sees them',
+    article: 'storage-service-workers-cache',
+    caughtBy: 'tests/storage/wishlist.spec.ts',
+  },
+  'sw-caches-pages': {
+    description: 'The service worker caches pages too, so an expired session still shows the account page from cache',
+    article: 'storage-service-workers-cache',
+    caughtBy: 'tests/storage/service-worker.spec.ts',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS
