@@ -6,27 +6,53 @@
 
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
-import express, { type NextFunction, type Request, type Response } from 'express'
+import { pathToFileURL } from 'node:url'
+import express, { type Express, type NextFunction, type Request, type Response } from 'express'
 import { bugs } from './bugs.ts'
+import * as data from './data.ts'
 import { view } from './http.ts'
+import * as store from './store.ts'
 import { api } from './routes/api.ts'
 import { pages } from './routes/pages.ts'
-import { graphql } from './routes/wave2-api.ts'
-import { wave2Pages } from './routes/wave2-pages.ts'
+import { pickupPages } from './routes/pickup.ts'
+import { productPages } from './routes/products.ts'
+import { careersPages } from './routes/careers.ts'
+import { dealsPages } from './routes/deals.ts'
+import { registerPages } from './routes/register.ts'
 import { attachStockSocket } from './ws.ts'
 import { messagePage } from './views/layout.ts'
 
 const port = Number(process.env.PORT ?? 3000)
+
+export interface PluginContext {
+  app: Express
+  data: typeof data
+  store: typeof store
+}
 
 const app = express()
 app.disable('x-powered-by')
 app.use(express.urlencoded({ extended: false }))
 app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, 'public')))
+// Map library, served from node_modules: no CDN, so the shop also works offline
+app.use('/vendor/leaflet', express.static(path.join(import.meta.dirname, '../../node_modules/leaflet/dist')))
+
+// Extensions that live outside this repo (e.g. extra bugs for blind testing):
+//   SHOP_PLUGINS=/abs/path/plugin.mjs npm run shop
+// Each module's default export runs before the shop's routes, so it can wrap or replace them.
+for (const file of (process.env.SHOP_PLUGINS ?? '').split(',').filter(Boolean)) {
+  const plugin = (await import(pathToFileURL(path.resolve(file)).href)) as { default: (ctx: PluginContext) => unknown }
+  await plugin.default({ app, data, store })
+}
+
 app.use('/api', api)
-app.use(graphql)
 app.use(pages)
-app.use(wave2Pages)
+app.use(productPages)
+app.use(pickupPages)
+app.use(dealsPages)
+app.use(careersPages)
+app.use(registerPages)
 
 app.use((req: Request, res: Response) => {
   res.status(404).send(messagePage(view(req), 'Page not found', 'This page does not exist.'))

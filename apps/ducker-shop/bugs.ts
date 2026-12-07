@@ -2,11 +2,18 @@
 // Every bug names the spec that must catch it: `npm run fault-injection` turns each
 // bug on alone and fails if its spec still passes (a test that can't fail is worthless).
 
+import { randomUUID } from 'node:crypto'
+
 export const BUGS = {
   // --- UI ---
   overlay: {
     description: 'An invisible element covers the "Add to cart" buttons',
     article: '3d-view-tool',
+    caughtBy: 'tests/cart/add-to-cart.spec.ts',
+  },
+  'card-link-covers-buttons': {
+    description: 'The card-wide product link covers the buttons: "Add to cart" opens the product page instead',
+    article: 'mastering-locators',
     caughtBy: 'tests/cart/add-to-cart.spec.ts',
   },
   'cart-noop': {
@@ -60,6 +67,11 @@ export const BUGS = {
     article: 'mastering-locators',
     caughtBy: 'tests/auth/login.spec.ts',
   },
+  'login-ignores-next': {
+    description: 'The login form always lands on /account, ignoring the page that sent the visitor to log in',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/product/reviews.spec.ts',
+  },
   'login-no-error': {
     description: 'A wrong password reloads the form without any error message (WCAG 3.3.1)',
     article: 'advanced-authentication',
@@ -85,6 +97,11 @@ export const BUGS = {
     description: 'Any logged-in user can list all users through GET /api/users',
     article: 'advanced-authentication',
     caughtBy: 'tests/api/users.api.spec.ts',
+  },
+  'editor-can-delete': {
+    description: 'Editors have no Delete button, but the server lets them delete users (API and form route)',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/auth/roles.spec.ts',
   },
   'validation-missing': {
     description: 'POST /api/users accepts an invalid email address',
@@ -116,7 +133,7 @@ export const BUGS = {
     article: 'law-of-assertions',
     caughtBy: 'tests/api/errors.api.spec.ts',
   },
-  // --- Wave 2: mocking, flakiness, network, data ---
+  // --- Mocking, flakiness, network and data ---
   'deals-no-retry': {
     description: 'The deals page gives up after one 5xx instead of retrying once',
     article: 'mocking-api-playwright',
@@ -167,9 +184,9 @@ export const BUGS = {
     article: 'data-driven-testing',
     caughtBy: 'tests/data-driven/register.spec.ts',
   },
-  // --- Wave 3: accessibility in depth ---
+  // --- Accessibility in depth ---
   'alt-filename': {
-    description: 'Product images use the file name as alt text ("debug.svg")',
+    description: 'Product images use the file name as alt text ("debug.webp")',
     article: 'missing-alt-text',
     caughtBy: 'tests/a11y/images.spec.ts',
   },
@@ -224,6 +241,89 @@ export const BUGS = {
     article: 'progressive-enhancement',
     caughtBy: 'tests/progressive/no-js.spec.ts',
   },
+  // --- Product page ---
+  'jsonld-price': {
+    description: 'The product structured data (JSON-LD) drops the cents from the price',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/seo.spec.ts',
+  },
+  'review-xss': {
+    description: 'Review text is rendered as HTML, so a review can inject markup and scripts (stored XSS)',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/reviews.spec.ts',
+  },
+  'quantity-ignored': {
+    description: 'The quantity picked on the product page is ignored: Add to cart always adds one',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/product-page.spec.ts',
+  },
+  'product-404-crash': {
+    description: 'An unknown product URL answers 500 instead of a 404 page',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/product/product-page.spec.ts',
+  },
+  'review-rating-unvalidated': {
+    description: 'The reviews API accepts any rating (0, 6, 2.5), so the average can leave the 1-5 range',
+    article: 'product-page (planned)',
+    caughtBy: 'tests/api/reviews.api.spec.ts',
+  },
+  // --- Pickup points (geolocation) ---
+  'geo-swapped': {
+    description:
+      'The store finder sends longitude as latitude and the other way round, so the "nearest" point is wrong',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
+  },
+  'map-marker-off-by-one': {
+    description: 'Clicking a pin on the pickup map shows the details of the next pickup point in the list',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup-map.spec.ts',
+  },
+  'geo-denied-hangs': {
+    description: 'When location access is denied, the store finder says "Finding your location…" forever',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
+  },
+  // --- Time ---
+  'sale-local-midnight': {
+    description: "The flash-sale countdown runs to midnight in the shopper's time zone instead of midnight UTC",
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/clock/flash-sale.spec.ts',
+  },
+  // --- Performance ---
+  'promo-layout-shift': {
+    description: 'The home page promo bar starts empty and pushes the whole page down when its text arrives (CLS)',
+    article: 'web-vitals (planned)',
+    caughtBy: 'tests/performance/web-vitals.spec.ts',
+  },
+  // --- Storage and service worker ---
+  'wishlist-survives-logout': {
+    description: 'Logging out keeps the wishlist (IndexedDB) and caches, so the next person on the computer sees them',
+    article: 'storage-service-workers-cache',
+    caughtBy: 'tests/storage/wishlist.spec.ts',
+  },
+  'sw-caches-pages': {
+    description: 'The service worker caches pages too, so an expired session still shows the account page from cache',
+    article: 'storage-service-workers-cache',
+    caughtBy: 'tests/storage/service-worker.spec.ts',
+  },
+  // --- Cross-browser ---
+  'webkit-date-format': {
+    description: 'Checkout fails in Safari only: an old user-agent "fix" sends the delivery date as dd/mm/yyyy',
+    article: 'cross-browser-playwright',
+    caughtBy: 'tests/checkout/critical-path.spec.ts',
+    // Only WebKit takes the broken branch, so fault injection runs this spec there
+    project: 'webkit',
+  },
+  // --- Visual ---
+  'card-shadow-lost': {
+    description: 'Product cards lose their offset shadow: every functional test passes, only a screenshot sees it',
+    article: 'visual-regression-playwright',
+    caughtBy: 'tests/visual/pages.visual.spec.ts',
+    // Baselines are rendered on Linux (the CI image): the visual project only exists there
+    project: 'visual',
+    platform: 'linux',
+  },
 } as const
 
 export type BugId = keyof typeof BUGS
@@ -241,3 +341,19 @@ export function parseBugs(value = ''): Set<BugId> {
 }
 
 export const bugs = parseBugs(process.env.BUGS)
+
+// HIDE_BUGS=1 is for blind testing (e.g. benchmarking QA agents): no page or API names the bugs that are on.
+// The browser then gets tokens instead of names, salted per process; public/bug-flags.js checks them the same way.
+export const hideBugs = process.env.HIDE_BUGS === '1'
+const salt = hideBugs ? randomUUID() : ''
+
+export function fnv1a(text: string) {
+  let hash = 0x811c9dc5
+  for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0)!, 0x01000193) >>> 0
+  return hash.toString(36)
+}
+
+export const clientBugs = (ids: Iterable<BugId>) => ({
+  salt,
+  bugs: [...ids].map((id) => (salt ? fnv1a(salt + id) : id)),
+})

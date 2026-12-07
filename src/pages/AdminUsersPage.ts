@@ -33,6 +33,17 @@ export class AdminUsersPage {
     return this.rows.filter({ hasText: email })
   }
 
+  // Rows by what the status badge says, matched whole: "Active" must not match "Inactive"
+  rowsWithStatus(status: 'Active' | 'Inactive') {
+    return this.rows.filter({
+      has: this.page.getByTestId('status-badge').filter({ hasText: new RegExp(`^${status}$`) }),
+    })
+  }
+
+  async view(rows: Locator) {
+    await rows.getByRole('link', { name: 'View' }).click()
+  }
+
   roleCell(email: string) {
     return this.row(email).getByTestId('role-cell')
   }

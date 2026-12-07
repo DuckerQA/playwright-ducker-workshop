@@ -4,20 +4,30 @@ import { test, expect } from '@fixtures'
 const deficiencies = ['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'blurredVision'] as const
 
 test.describe('Vision deficiencies', { tag: '@a11y' }, () => {
-  test('registration errors stay understandable under every simulated deficiency', async ({
+  test('each registration error is printed as text next to its field (screenshots per deficiency for review)', async ({
     page,
     registerPage,
   }, testInfo) => {
     await registerPage.goto()
     await registerPage.register({ email: 'not-an-email', name: '', password: 'short' })
-    const cdp = await page.context().newCDPSession(page)
 
+    // A colour-blind user who sees the page can't rely on the red border or on aria-describedby
+    // (form-errors.spec.ts): the words must be on screen, in the field's own group
+    for (const [field, message] of [
+      [registerPage.email, 'Must be a valid email address'],
+      [registerPage.name, 'Is required'],
+      [registerPage.password, 'Must have at least 8 characters'],
+    ] as const) {
+      await expect(registerPage.fieldMessage(field)).toHaveText(message)
+      await expect(registerPage.fieldMessage(field)).toBeVisible()
+    }
+
+    // The emulation only changes pixels, never the DOM, so nothing here can be asserted per deficiency.
+    // The screenshots are evidence for a human reviewer, attached to the HTML report.
+    const cdp = await page.context().newCDPSession(page)
     for (const type of deficiencies) {
       await cdp.send('Emulation.setEmulatedVisionDeficiency', { type })
-      // Evidence for a human reviewer, attached to the HTML report
       await testInfo.attach(`register-errors-${type}`, { body: await page.screenshot(), contentType: 'image/png' })
-      // What a colour-blind user relies on: the words, not the red
-      await expect(registerPage.email, type).toHaveAccessibleDescription('Must be a valid email address')
     }
     await cdp.send('Emulation.setEmulatedVisionDeficiency', { type: 'none' })
   })

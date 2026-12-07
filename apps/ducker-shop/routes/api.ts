@@ -1,11 +1,12 @@
 import { Router } from 'express'
-import { bugs } from '../bugs.ts'
+import { bugs, hideBugs } from '../bugs.ts'
 import { products } from '../data.ts'
 import { body, cookies, field, requireApi, sessionOf, setSessionCookie, userOf } from '../http.ts'
 import {
   createSession,
   createUser,
   deleteUser,
+  emailExists,
   filterUsers,
   findUser,
   orders,
@@ -18,19 +19,36 @@ import {
 } from '../store.ts'
 import { verifyTotp } from '../totp.ts'
 import { addToCart, cartItems, clearCart } from './cart.ts'
-import { wave2Api } from './wave2-api.ts'
+import { careersApi } from './careers.ts'
+import { dealsApi } from './deals.ts'
+import { exportsApi } from './exports.ts'
+import { pickupApi } from './pickup.ts'
+import { productsApi } from './products.ts'
 
 export const api = Router()
 
 // Any API call accepts ?delay=<ms> and ?fail=<status> to simulate slow or broken backends
 api.use((req, res, next) => {
-  const delay = Math.min(Number(req.query.delay ?? 0), 10_000)
+  const delay = Number(req.query.delay ?? 0)
   const fail = Number(req.query.fail ?? 0)
-  setTimeout(() => (fail >= 400 ? res.status(fail).json({ error: `Simulated ${fail}` }) : next()), delay)
+  if (!Number.isFinite(delay) || delay < 0 || delay > 10_000) {
+    res.status(400).json({ error: 'delay must be from 0 to 10000 ms' })
+    return
+  }
+  if (req.query.fail !== undefined && !(Number.isInteger(fail) && fail >= 400 && fail <= 599)) {
+    res.status(400).json({ error: 'fail must be an HTTP error status from 400 to 599' })
+    return
+  }
+  setTimeout(() => (fail ? res.status(fail).json({ error: `Simulated ${fail}` }) : next()), delay)
 })
 
 api.get('/health', (_req, res) => {
-  res.json({ status: 'ok', bugs: [...bugs] })
+  res.json({ status: 'ok', ...(!hideBugs && { bugs: [...bugs] }) })
+})
+
+// Today's offer for the home page promo bar (a real shop would personalise it)
+api.get('/promo', (_req, res) => {
+  setTimeout(() => res.json({ text: 'Today only: a free rubber-duck sticker with every order' }), 400)
 })
 
 api.get('/products', (_req, res) => {
@@ -56,6 +74,8 @@ api.post('/auth/login', (req, res) => {
 api.post('/auth/logout', (req, res) => {
   if (!bugs.has('session-survives-logout')) sessions.delete(cookies(req).session ?? '')
   res.clearCookie('session', { path: '/' })
+  // Shared computers: the next person must not see this shopper's wishlist or cached files
+  if (!bugs.has('wishlist-survives-logout')) res.set('Clear-Site-Data', '"cache", "storage"')
   res.sendStatus(204)
 })
 
@@ -71,8 +91,8 @@ api.get('/cart', (req, res) => {
 
 api.post('/cart', (req, res) => {
   const quantity = Number(field(req, 'quantity') ?? 1)
-  if (!Number.isInteger(quantity) || quantity < 1) {
-    res.status(400).json({ error: 'Invalid quantity' })
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    res.status(400).json({ error: 'Quantity must be a whole number from 1 to 99' })
     return
   }
   if (!addToCart(req, res, field(req, 'productId'), quantity)) {
@@ -104,7 +124,7 @@ api.post('/users', requireApi('admin'), (req, res) => {
     res.status(400).json({ error: 'Validation failed', details })
     return
   }
-  if (users.some((u) => u.email === String(input.email).toLowerCase())) {
+  if (emailExists(String(input.email))) {
     res.status(409).json({ error: 'Email already registered' })
     return
   }
@@ -129,7 +149,9 @@ api.patch('/users/:id', requireApi('admin'), (req, res) => {
   res.json(publicUser(user))
 })
 
-api.delete('/users/:id', requireApi('admin'), (req, res) => {
+// Only admins delete users; the editor-can-delete bug lets editors through too
+const canDeleteUsers = requireApi('admin', ...(bugs.has('editor-can-delete') ? (['editor'] as const) : []))
+api.delete('/users/:id', canDeleteUsers, (req, res) => {
   const user = findUser(req.params.id)
   if (!user) {
     res.status(404).json({ error: 'User not found' })
@@ -198,7 +220,11 @@ if (process.env.TEST_HOOKS !== '0') {
   })
 }
 
-api.use(wave2Api)
+api.use(dealsApi)
+api.use(careersApi)
+api.use(exportsApi)
+api.use(productsApi)
+api.use(pickupApi)
 
 api.use((_req, res) => {
   res.status(404).json({ error: 'Not found' })

@@ -34,13 +34,14 @@ test.describe('Keyboard focus', { tag: '@a11y' }, () => {
 
   test('focused buttons show a visible outline (2.4.7)', async ({ page, homePage }) => {
     await homePage.goto()
-    const button = homePage.product('Classic Duck').addToCartButton
+    const card = homePage.product('Classic Duck')
+    const button = card.addToCartButton
 
-    // Tab until the button has focus: keyboard focus is what triggers :focus-visible
-    await expect(async () => {
-      await page.keyboard.press('Tab')
-      await expect(button).toBeFocused({ timeout: 100 })
-    }).toPass({ timeout: 5000 })
+    // Keyboard focus is what triggers :focus-visible: start on the product link and Tab once to the button.
+    // (Pressing Tab inside toPass ties the number of presses to its retry timing, and breaks when the page grows.)
+    await card.root.getByRole('link', { name: 'Classic Duck' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
 
     await expect(button).toHaveCSS('outline-style', 'solid')
     await expect(button).toHaveCSS('outline-width', '3px')

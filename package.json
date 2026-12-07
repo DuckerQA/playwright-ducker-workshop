@@ -10,6 +10,7 @@
     "shop": "node apps/ducker-shop/server.ts",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep-invert @demo",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
     "lint": "eslint .",
@@ -18,12 +19,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "fault-injection": "node scripts/fault-injection.ts",
+    "readme:bugs": "node scripts/readme-bugs.ts",
+    "test:catalog": "node scripts/test-catalog.ts",
     "lab": "node scripts/lab.ts",
     "labs:verify": "node scripts/lab.ts --verify",
-    "check": "npm run typecheck && npm run lint && npm run lint:selftest && npm run format:check && npm test"
+    "check": "npm run typecheck && npm run lint && npm run lint:selftest && npm run format:check && npm run readme:bugs -- --check && npm run test:catalog -- --check && npm test"
   },
   "dependencies": {
     "express": "^5.3.0",
+    "leaflet": "1.9.4",
     "ws": "^8.22.2"
   },
   "devDependencies": {

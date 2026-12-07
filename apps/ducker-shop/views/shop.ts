@@ -1,4 +1,5 @@
-import type { Product } from '../data.ts'
+import { clientBugs } from '../bugs.ts'
+import { imageFile, newArrivals, type Product } from '../data.ts'
 import { esc, layout, money, type ViewContext } from './layout.ts'
 
 export interface CartLine {
@@ -6,19 +7,23 @@ export interface CartLine {
   quantity: number
 }
 
+// Shown until the personalised offer arrives, so the bar never changes height (no layout shift)
+const DEFAULT_PROMO = 'Free standard shipping on orders from $50'
+
 export function homePage(ctx: ViewContext, products: Product[], added?: Product) {
   const { t } = ctx
   const cards = products
-    .map((p) => {
+    .map((p, i) => {
       const alt = ctx.bugs.has('alt-missing')
         ? ''
-        : ` alt="${ctx.bugs.has('alt-filename') ? `${p.id}.svg` : esc(p.name)}"`
+        : ` alt="${ctx.bugs.has('alt-filename') ? imageFile(p.id) : esc(p.name)}"`
       return `
     <article class="product-card" aria-labelledby="product-${p.id}">
       <div class="product-media" style="--tint: ${p.color}">
-        <img src="/img/${p.id}.svg"${alt} width="160" height="160">
+        <span class="sku" aria-hidden="true">No. ${String(i + 1).padStart(2, '0')}</span>
+        <img src="/img/${p.id}"${alt} width="160" height="160">
       </div>
-      <h2 id="product-${p.id}">${esc(p.name)}</h2>
+      <h2 id="product-${p.id}"><a href="/products/${p.id}">${esc(p.name)}</a></h2>${newArrivals.has(p.id) ? '\n      <p class="new-tag">New</p>' : ''}
       <p>${esc(p.description)}</p>
       <p class="price">${money(p.price)}</p>
       <form method="post" action="/cart/add">
@@ -33,7 +38,8 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
   return layout(
     ctx,
     t.products,
-    `    <div class="hero">
+    `    <p class="promo-bar" id="promo-bar">${ctx.bugs.has('promo-layout-shift') ? '' : DEFAULT_PROMO}</p>
+    <div class="hero">
       <div class="hero-copy">
         <p class="eyebrow">Hand-picked for QA engineers</p>
         <h1>${t.heroTitle}</h1>
@@ -45,11 +51,13 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
         </ul>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <img src="/img/debug.svg" alt="" width="200" height="200">
-        <img src="/img/classic.svg" alt="" width="260" height="260">
-        <img src="/img/pirate.svg" alt="" width="180" height="180">
+        <span class="stamp">QA<b>Passed</b>No. 0451</span>
+        <img src="/img/debug" alt="" width="200" height="200">
+        <img src="/img/flaky" alt="" width="260" height="260">
+        <img src="/img/hotfix" alt="" width="180" height="180">
       </div>
     </div>
+    <div class="section-head" aria-hidden="true"><strong>The flock</strong><span>${products.length} ducks, all tested</span></div>
     <p role="status" class="status">${added ? esc(t.added(added.name)) : ''}</p>
     <section class="product-grid" aria-label="${t.products}">${cards}
     </section>
@@ -66,10 +74,11 @@ export function homePage(ctx: ViewContext, products: Product[], added?: Product)
       <button type="button" class="secondary" id="quick-view-close">Close</button>
     </div>`,
     `<script id="quick-view-data" type="application/json">${JSON.stringify({
-      bugs: [...ctx.bugs].filter((b) => b.startsWith('modal-')),
+      ...clientBugs([...ctx.bugs].filter((b) => b.startsWith('modal-'))),
       products: products.map(({ id, name, description, price }) => ({ id, name, description, price })),
     })}</script>
-  <script src="/quick-view.js" defer></script>`,
+  <script src="/quick-view.js" defer></script>
+  <script src="/promo.js" defer></script>`,
   )
 }
 
@@ -118,3 +127,15 @@ export function productImage(product: Product) {
   <path d="M20 142c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" fill="none" stroke="#2f6fb5" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
 </svg>`
 }
+
+export const wishlistPage = (ctx: ViewContext) =>
+  layout(
+    ctx,
+    'Wishlist',
+    `    <h1>Your wishlist</h1>
+    <p>Saved on this device only. Logging out clears it.</p>
+    <p role="status" id="wishlist-status" class="status"></p>
+    <ul id="wishlist-items" class="wishlist" aria-label="Saved ducks"></ul>
+    <p id="wishlist-fallback">The wishlist needs JavaScript. See <a href="/">all products</a>.</p>`,
+    '<script src="/wishlist.js" defer></script>',
+  )

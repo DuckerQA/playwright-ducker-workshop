@@ -6,7 +6,8 @@ import { isoDateFromToday } from '@utils/dates'
 // trace is a worker option: it must be set at the top level of a file, not inside describe().
 test.use({ trace: 'on' })
 
-test.describe('Readable failures', () => {
+// @demo: shows test.step and custom messages on the checkout journey that tests/checkout already guards
+test.describe('Readable failures', { tag: '@demo' }, () => {
   test('checkout, told as steps', async ({ customer: _customer, homePage, checkoutPage, orderPage }) => {
     await test.step('Add a duck to the cart', async () => {
       await homePage.goto()

@@ -11,8 +11,17 @@ export function cookies(req: Request): Record<string, string> {
       .split(';')
       .map((c) => c.trim().split('='))
       .filter(([name]) => name)
-      .map(([name, ...value]): [string, string] => [name!, decodeURIComponent(value.join('='))]),
+      .map(([name, ...value]): [string, string] => [name!, decode(value.join('='))]),
   )
+}
+
+// A malformed cookie (e.g. "%E0") must not break every request from that browser
+function decode(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
 }
 
 // Form and JSON bodies are untrusted input: read them as unknown values
@@ -66,6 +75,7 @@ export function requirePage(...roles: Role[]) {
       res.status(403).send(messagePage(view(req), 'Access denied', "You don't have access to this page."))
       return
     }
+    res.locals.user = s.user
     next()
   }
 }

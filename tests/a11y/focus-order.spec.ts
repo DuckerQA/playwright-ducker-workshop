@@ -16,14 +16,14 @@ test.describe('Focus order (2.4.3)', { tag: '@a11y' }, () => {
       'Deals',
       'Cart 0',
       'Log in',
+      'Classic Duck',
       'Add to cart',
-      'Quick view Classic Duck',
     ])
   })
 
   test('product cards are laid out in DOM order (CSS does not reorder them)', async ({ homePage }) => {
     await homePage.goto()
-    await expect(homePage.productCards).toHaveCount(4)
+    await expect(homePage.productCards).toHaveCount(6)
 
     const boxes = await Promise.all((await homePage.productCards.all()).map((card) => card.boundingBox()))
     // Reading order as one number per card: row first, then column

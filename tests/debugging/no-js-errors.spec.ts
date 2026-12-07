@@ -10,8 +10,8 @@ function collectErrors(page: Page) {
   return errors
 }
 
+// Server-rendered pages whose only scripts are the deferred ones in the layout: they have run by `load`
 const staticPages = [
-  { path: '/', heading: 'Rubber ducks for testers' },
   { path: '/login', heading: 'Log in' },
   { path: '/careers/salary/gb/engineer', heading: 'Engineer salary in GB' },
 ]
@@ -28,6 +28,14 @@ test.describe('No silent JavaScript errors', () => {
       expect(errors, `JS errors on ${path}`).toEqual([])
     })
   }
+
+  test('/ runs without errors once the promo bar has its text', async ({ page, homePage }) => {
+    const errors = collectErrors(page)
+    await homePage.goto()
+    // promo.js keeps working after `load`: wait for the last thing it does, or a later error goes unseen
+    await expect(homePage.promo).toHaveText(/free rubber-duck sticker/)
+    expect(errors, 'JS errors on /').toEqual([])
+  })
 
   test('/deals runs without errors once its data and live stock have arrived', async ({ page, dealsPage }) => {
     const errors = collectErrors(page)

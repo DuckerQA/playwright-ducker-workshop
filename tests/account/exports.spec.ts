@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import { test, expect } from '@fixtures'
 import { buildOrder } from '@factories/order'
+import { isoDateFromToday } from '@utils/dates'
 
 test.describe('Order exports', () => {
   // The job takes up to ~2.5 s plus polling: allow for it explicitly instead of a global timeout bump
@@ -21,7 +22,8 @@ test.describe('Order exports', () => {
     const csv = await fs.readFile(await download.path(), 'utf8')
     expect(csv.trim().split('\n')).toEqual([
       'order,date,total',
-      `${order.id},${order.createdAt.slice(0, 10)},${order.total.toFixed(2)}`,
+      // buildOrder(): one Debug Duck ($14.50) + standard shipping ($4.99)
+      `${order.id},${isoDateFromToday(0)},19.49`,
     ])
   })
 

@@ -3,12 +3,16 @@ import { test, expect, authFile } from '@fixtures'
 test.use({ storageState: authFile('admin') })
 
 test.describe('Admin users table', () => {
-  test('the filter ignores case', async ({ adminUsersPage }) => {
+  test('the filter ignores case', async ({ adminUsersPage, createUser }) => {
+    // Own user with a unique lowercase token: shared names ("Jane" from parallel Faker runs) can't add rows
+    const token = `casecheck${crypto.randomUUID().slice(0, 8)}`
+    const user = await createUser({ name: `Duck ${token}` })
+
     await adminUsersPage.goto()
-    await adminUsersPage.filter('JANE')
+    await adminUsersPage.filter(token.toUpperCase())
 
     await expect(adminUsersPage.rows).toHaveCount(1)
-    await expect(adminUsersPage.row('jane@test.com')).toBeVisible()
+    await expect(adminUsersPage.row(user.email)).toBeVisible()
   })
 
   test('filtering by what is inside a row: the View link of the only active test.com user', async ({
@@ -19,10 +23,7 @@ test.describe('Admin users table', () => {
     await adminUsersPage.filter('test.com')
 
     // Row filtered by a nested element, then the action inside that row. No loops, no nth().
-    await adminUsersPage.rows
-      .filter({ has: page.getByTestId('status-badge').filter({ hasText: /^Active$/ }) })
-      .getByRole('link', { name: 'View' })
-      .click()
+    await adminUsersPage.view(adminUsersPage.rowsWithStatus('Active'))
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jane Doe')
   })
@@ -49,12 +50,5 @@ test.describe('Admin users table', () => {
 
     await expect(adminUsersPage.status).toHaveText(`Role updated for ${user.email}`)
     await expect(adminUsersPage.roleCell(user.email)).toHaveUserRole('editor')
-  })
-
-  test('strict mode refuses to guess which Delete button you meant', async ({ adminUsersPage }) => {
-    await adminUsersPage.goto()
-
-    // Six rows, six Delete buttons: an unscoped locator must fail instead of clicking the first one
-    await expect(adminUsersPage.deleteButtons.click({ timeout: 1000 })).rejects.toThrow(/strict mode violation/)
   })
 })

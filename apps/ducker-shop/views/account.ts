@@ -1,7 +1,7 @@
 import type { User } from '../data.ts'
 import type { Order } from '../store.ts'
 import { esc, layout, messagePage, money, type ViewContext } from './layout.ts'
-import { exportsPanel } from './wave2.ts'
+import { exportsPanel } from './exports.ts'
 
 export function accountPage(ctx: ViewContext, user: User, orders: Order[]) {
   const spent = orders.reduce((sum, o) => sum + (ctx.bugs.has('dashboard-wrong-total') ? o.subtotal : o.total), 0)

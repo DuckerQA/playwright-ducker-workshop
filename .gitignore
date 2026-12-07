@@ -33,3 +33,6 @@ dist/
 
 # Saved login sessions (contain session cookies)
 playwright/.auth/
+
+# Local QA artefacts (screenshots from review tools)
+.qa/

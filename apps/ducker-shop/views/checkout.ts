@@ -1,3 +1,4 @@
+import { clientBugs } from '../bugs.ts'
 import { shippingMethods } from '../data.ts'
 import type { FieldError } from '../store.ts'
 import { esc, fieldErrors, layout, money, type ViewContext } from './layout.ts'
@@ -39,7 +40,7 @@ export function checkoutPage(
       <ul class="summary-items">${lines
         .map(
           (l) => `
-        <li><img src="/img/${l.product.id}.svg" alt="" width="48" height="48"><span>${l.quantity} × ${esc(l.product.name)}</span><span>${money(l.product.price * l.quantity)}</span></li>`,
+        <li><img src="/img/${l.product.id}" alt="" width="48" height="48"><span>${l.quantity} × ${esc(l.product.name)}</span><span>${money(l.product.price * l.quantity)}</span></li>`,
         )
         .join('')}
       </ul>
@@ -62,6 +63,7 @@ export function checkoutPage(
     </form>
     </div>`,
     `<script id="cart-data" type="application/json">${items}</script>
-  <script src="/checkout.js" defer data-leak-errors="${ctx.bugs.has('payment-error-leak')}"></script>`,
+  <script id="checkout-bugs" type="application/json">${JSON.stringify(clientBugs([...ctx.bugs].filter((b) => b === 'payment-error-leak' || b === 'webkit-date-format')))}</script>
+  <script src="/checkout.js" defer></script>`,
   )
 }

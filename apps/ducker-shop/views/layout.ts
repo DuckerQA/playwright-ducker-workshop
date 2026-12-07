@@ -1,4 +1,4 @@
-import type { BugId } from '../bugs.ts'
+import { clientBugs, hideBugs, type BugId } from '../bugs.ts'
 import type { User } from '../data.ts'
 import type { Lang, Strings } from '../i18n.ts'
 
@@ -22,6 +22,8 @@ function bugStyles({ bugs }: ViewContext) {
     bugs.has('hover-contrast') && 'button:hover { background: #d6d2c4; border-color: #d6d2c4; }',
     bugs.has('focus-outline-none') && '.product-card button:focus-visible { outline: none; }',
     bugs.has('css-order') && '.product-grid .product-card:first-child { order: 99; }',
+    bugs.has('card-shadow-lost') && '.product-card { box-shadow: none; }',
+    bugs.has('card-link-covers-buttons') && '.product-card h2 a::after { z-index: 4; }',
   ].filter(Boolean)
   return css.length ? `<style>${css.join(' ')}</style>` : ''
 }
@@ -34,12 +36,25 @@ const logoMark = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" 
 </svg>`
 
 // Shown only when the shop runs with BUGS=..., so manual explorers know what is broken on purpose
+// Decorative marquee: everything in it is said elsewhere on the page, so it stays out of the a11y tree.
+// Rendered twice so the CSS animation can loop at -50% without a jump.
+const tickerItems = [
+  'Every duck tested in Chromium, Firefox and WebKit',
+  'Quack responsibly',
+  'Ships with zero known bugs (unless you ask for some)',
+  'Rubber-duck debugging included',
+  'Flaky tests not accepted for returns',
+]
+const ticker = `<div class="ticker" aria-hidden="true"><div class="ticker-track">${[...tickerItems, ...tickerItems]
+  .map((item) => `<span>${item}</span>`)
+  .join('')}</div></div>`
+
 const bugBanner = ({ bugs }: ViewContext) =>
-  bugs.size
+  bugs.size && !hideBugs
     ? `<div class="bug-banner" role="note"><strong>Seeded bugs on:</strong> ${[...bugs].map((b) => `<code>${b}</code>`).join(' ')}</div>`
     : ''
 
-export function layout(ctx: ViewContext, title: string, body: string, scripts = '') {
+export function layout(ctx: ViewContext, title: string, body: string, scripts = '', head = '') {
   const { t, user } = ctx
   const adminLink = user && user.role !== 'user' ? '<a href="/admin/users">Users</a>' : ''
   const account = user
@@ -55,14 +70,15 @@ export function layout(ctx: ViewContext, title: string, body: string, scripts = 
   <title>${esc(title)} - Ducker Shop</title>
   <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  ${bugStyles(ctx)}
+  ${head}${bugStyles(ctx)}
 </head>
 <body>
   <a class="skip-link" href="#main">${t.skipLink}</a>
   ${bugBanner(ctx)}
+  ${ticker}
   <header class="site-header">
     <div class="header-inner">
-    <a class="logo" href="/">${logoMark}<span>Ducker Shop</span></a>
+    <a class="logo" href="/">${logoMark}<span class="logo-name">Ducker Shop</span></a>
     <nav aria-label="Main">
       <a href="/">${t.products}</a>
       <a href="/deals">Deals</a>
@@ -76,10 +92,14 @@ ${body}
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a>. No real ducks are sold.</p>
+      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a>. No real ducks are sold. <a href="/pickup">Find a pickup point</a> · <a href="/sitemap">All pages and test accounts</a>.</p>
       <p>Sandbox cards: <code>4242 4242 4242 4242</code> approved, <code>4000 0000 0000 0002</code> declined.</p>
     </div>
   </footer>
+  <script id="sw-config" type="application/json">${JSON.stringify(clientBugs(ctx.bugs.has('sw-caches-pages') ? ['sw-caches-pages'] : []))}</script>
+  <script src="/bug-flags.js" defer></script>
+  <script src="/sw-register.js" defer></script>
+  <script src="/announce.js" defer></script>
   ${scripts}
 </body>
 </html>`
@@ -104,6 +124,8 @@ const FIELD_LABELS: Record<string, [label: string, inputId: string]> = {
   cardNumber: ['Card number', 'cardNumber'],
   'shippingAddress.name': ['Full name', 'name'],
   'shippingAddress.address': ['Address', 'address'],
+  rating: ['Rating', 'rating-5'],
+  text: ['Your review', 'review-text'],
 }
 
 // Error summary at the top of a form; each entry links to its field (GOV.UK pattern)

@@ -1,7 +1,7 @@
 import type { APIRequestContext } from '@playwright/test'
 import type { NewUser } from '../factories/user'
 import type { OrderInput } from '../factories/order'
-import { Order, ProductList, User } from './schemas'
+import { Order, ProductList, User, UserList } from './schemas'
 
 // Typed client for preconditions and cleanup. It throws on unexpected statuses, so a broken
 // precondition fails loudly at the line that caused it. Tests that check the API itself
@@ -32,6 +32,13 @@ export class ShopApi {
   async createUser(user: NewUser) {
     const response = await this.ok(await this.request.post('/api/users', { data: user }), 'POST /api/users')
     return User.parse(await response.json())
+  }
+
+  // ?q= is a substring search over name and email: keep only the exact email. Emails are stored lowercase.
+  async findUserByEmail(email: string) {
+    const query = encodeURIComponent(email.toLowerCase())
+    const response = await this.ok(await this.request.get(`/api/users?q=${query}`), 'GET /api/users')
+    return UserList.parse(await response.json()).find((u) => u.email === email.toLowerCase())
   }
 
   async deleteUser(id: string) {

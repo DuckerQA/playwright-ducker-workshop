@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import path from 'node:path'
 import { Router } from 'express'
 import { bugs } from '../bugs.ts'
-import { internalCredentials, products } from '../data.ts'
+import { imageFile, internalCredentials, products } from '../data.ts'
 import { body, cookies, field, requirePage, safeNext, sessionOf, setSessionCookie, userOf, view } from '../http.ts'
 import {
   createSession,
@@ -22,7 +23,8 @@ import { internalStatusPage, userDetailPage, usersPage } from '../views/admin.ts
 import { loginPage, totpPage } from '../views/auth.ts'
 import { checkoutPage } from '../views/checkout.ts'
 import { messagePage } from '../views/layout.ts'
-import { cartPage, homePage, productImage } from '../views/shop.ts'
+import { sitemapPage } from '../views/sitemap.ts'
+import { cartPage, homePage, productImage, wishlistPage } from '../views/shop.ts'
 import { addToCart, cartLines, clearCart } from './cart.ts'
 
 export const pages = Router()
@@ -49,16 +51,35 @@ pages.get('/img/:id.svg', (req, res) => {
   res.type('image/svg+xml').send(productImage(product))
 })
 
+// One URL per product image: the photo if there is one, otherwise the SVG
+pages.get('/img/:id', (req, res) => {
+  const product = findProduct(req.params.id)
+  if (!product) {
+    res.sendStatus(404)
+    return
+  }
+  const file = imageFile(product.id)
+  if (file.endsWith('.svg')) res.type('image/svg+xml').send(productImage(product))
+  else res.sendFile(path.join(import.meta.dirname, '../public/img', file))
+})
+
 // --- Cart and checkout ---
 
 pages.post('/cart/add', (req, res) => {
-  const product = addToCart(req, res, field(req, 'productId'))
+  const fromProductPage = field(req, 'returnTo') === 'product'
+  const quantity = Number(field(req, 'quantity') ?? 1)
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    res.status(400).send(messagePage(view(req), 'Invalid quantity', 'Pick a quantity from 1 to 99.'))
+    return
+  }
+  const added = fromProductPage && bugs.has('quantity-ignored') ? 1 : quantity
+  const product = addToCart(req, res, field(req, 'productId'), added)
   if (!product) {
     res.sendStatus(400)
     return
   }
   const lang = req.query.lang ? `&lang=${text(req.query.lang)}` : ''
-  res.redirect(303, `/?added=${product.id}${lang}`)
+  res.redirect(303, fromProductPage ? `/products/${product.id}?added=${added}${lang}` : `/?added=${product.id}${lang}`)
 })
 
 pages.get('/cart', (req, res) => {
@@ -107,6 +128,21 @@ pages.get('/orders/:id', requirePage(), (req, res) => {
   res.send(orderPage(view(req), order))
 })
 
+pages.get('/sitemap', (req, res) => {
+  res.send(sitemapPage(view(req)))
+})
+
+pages.get('/wishlist', (req, res) => {
+  res.send(wishlistPage(view(req)))
+})
+
+// Served by the service worker when a page can't be loaded
+pages.get('/offline', (req, res) => {
+  res.send(
+    messagePage(view(req), "You're offline", 'This page needs a connection. Your cart is safe, try again in a moment.'),
+  )
+})
+
 // --- Login, 2FA, logout ---
 
 pages.get('/login', (req, res) => {
@@ -129,7 +165,7 @@ pages.post('/login', (req, res) => {
     return
   }
   setSessionCookie(res, createSession(user).token)
-  res.redirect(303, next ?? '/account')
+  res.redirect(303, bugs.has('login-ignores-next') ? '/account' : (next ?? '/account'))
 })
 
 pages.post('/login/verify', (req, res) => {
@@ -153,6 +189,8 @@ pages.post('/login/verify', (req, res) => {
 pages.post('/logout', (req, res) => {
   sessions.delete(cookies(req).session ?? '')
   res.clearCookie('session', { path: '/' })
+  // Shared computers: the next person must not see this shopper's wishlist or cached files
+  if (!bugs.has('wishlist-survives-logout')) res.set('Clear-Site-Data', '"cache", "storage"')
   res.redirect(303, '/')
 })
 
@@ -199,7 +237,9 @@ pages.post('/admin/users/:id/role', requirePage('admin'), (req, res) => {
   res.redirect(303, `/admin/users?updated=${encodeURIComponent(user.email)}`)
 })
 
-pages.post('/admin/users/:id/delete', requirePage('admin'), (req, res) => {
+// Only admins delete users; the editor-can-delete bug lets editors through too
+const canDeleteUsers = requirePage('admin', ...(bugs.has('editor-can-delete') ? (['editor'] as const) : []))
+pages.post('/admin/users/:id/delete', canDeleteUsers, (req, res) => {
   const user = findUser(req.params.id)
   if (!user || user.id === userOf(res).id) {
     res.sendStatus(400)

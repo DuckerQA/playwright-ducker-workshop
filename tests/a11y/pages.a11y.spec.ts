@@ -1,25 +1,32 @@
 import { test, expect, authFile } from '@fixtures'
 
-const publicPages = [
+const publicPages: { name: string; path: string; exclude?: string[] }[] = [
   { name: 'home', path: '/' },
   { name: 'login', path: '/login' },
   { name: 'empty cart', path: '/cart' },
   { name: 'register', path: '/register' },
   { name: 'salary band', path: '/careers/salary/gb/engineer' },
+  { name: 'product', path: '/products/debug' },
+  { name: 'sitemap', path: '/sitemap' },
+  // Map pins overlap at the zoom that shows every city (target-size, WCAG 2.5.8). The "equivalent" exception
+  // applies: each pin's action is also a full-size button in the list. Pins are checked by tests/geo/pickup-map.spec.ts.
+  { name: 'pickup points', path: '/pickup?city=waw', exclude: ['.leaflet-marker-icon'] },
 ]
 
 test.describe('Accessibility scan (axe, WCAG 2.2 AA)', { tag: '@a11y' }, () => {
-  for (const { name, path } of publicPages) {
+  for (const { name, path, exclude } of publicPages) {
     test(`${name} page has no detectable violations`, async ({ page }) => {
       await page.goto(path)
-      await expect(page).toHaveNoA11yViolations()
+      await expect(page).toHaveNoA11yViolations({ exclude })
     })
   }
 
-  test('checkout page has no detectable violations', async ({ customer: _customer, homePage, page }) => {
+  test('checkout page has no detectable violations', async ({ customer: _customer, homePage, checkoutPage, page }) => {
     await homePage.goto()
     await homePage.product('Classic Duck').addToCart()
-    await page.goto('/checkout')
+    await checkoutPage.goto()
+    // With an empty cart /checkout has no form: make sure the scan sees the page it is named after
+    await expect(checkoutPage.placeOrderButton).toBeVisible()
     await expect(page).toHaveNoA11yViolations()
   })
 

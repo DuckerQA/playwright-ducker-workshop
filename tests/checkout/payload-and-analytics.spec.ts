@@ -27,7 +27,7 @@ test.describe('What the browser sends', () => {
     expect(payload).toMatchObject({
       items: [{ productId: 'debug', quantity: 2 }],
       currency: 'USD',
-      shippingMethod: expect.stringMatching(/^(standard|express)$/),
+      shippingMethod: 'standard',
       discountCode: 'DUCK10',
     })
     // The server prices the order. A client-side price would be a security hole.

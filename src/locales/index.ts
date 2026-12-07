@@ -6,6 +6,7 @@ const en = {
   heroTitle: 'Rubber ducks for testers',
   addToCart: 'Add to cart',
   added: (name: string) => `${name} added to cart`,
+  skipLink: 'Skip to content',
 }
 
 export type Strings = typeof en
@@ -16,6 +17,7 @@ const de: Strings = {
   heroTitle: 'Quietscheenten für Tester',
   addToCart: 'In den Warenkorb',
   added: (name: string) => `${name} wurde in den Warenkorb gelegt`,
+  skipLink: 'Zum Inhalt springen',
 }
 
 // Playwright's `locale` option ('de-DE') -> strings

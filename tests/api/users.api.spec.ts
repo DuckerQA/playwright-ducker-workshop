@@ -37,9 +37,11 @@ test.describe('Users API', { tag: '@api' }, () => {
     }
   })
 
-  test('full lifecycle: create, read, update, delete', async ({ newApiContext }) => {
+  test('full lifecycle: create, read, update, delete', async ({ newApiContext, trackRegisteredUser }) => {
     const admin = await newApiContext('admin')
     const input = buildUser()
+    // Created through the raw API, not createUser(): if a step fails before "delete", the teardown removes it
+    trackRegisteredUser(input.email)
     let created!: User
 
     await test.step('create', async () => {
@@ -62,6 +64,10 @@ test.describe('Users API', { tag: '@api' }, () => {
       const response = await admin.patch(`/api/users/${created.id}`, { data: { role: 'editor', status: 'inactive' } })
       await expect(response).toBeOK()
       expect(await response.json()).toMatchObject({ role: 'editor', status: 'inactive' })
+      // The response only echoes the change: read it back to see it was saved
+      const reread = await admin.get(`/api/users/${created.id}`)
+      await expect(reread).toBeOK()
+      expect(await reread.json()).toEqual({ ...created, role: 'editor', status: 'inactive' })
     })
 
     await test.step('delete', async () => {
@@ -91,10 +97,8 @@ test.describe('Users API', { tag: '@api' }, () => {
         expect(body).toMatchSchema(ApiError)
         expect(body).toMatchObject({ details: expect.arrayContaining([expect.objectContaining({ field })]) })
         // And nothing was created
-        const list = UserList.parse(
-          await (await admin.get('/api/users', { params: { q: input.name.trim() || input.email } })).json(),
-        )
-        expect(list.filter((u) => u.email === input.email.toLowerCase())).toEqual([])
+        const list = UserList.parse(await (await admin.get('/api/users', { params: { q: input.email } })).json())
+        expect(list).toEqual([])
       })
     }
 

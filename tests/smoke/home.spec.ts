@@ -1,18 +1,18 @@
 import { test, expect } from '@fixtures'
 
 test.describe('Home page', () => {
-  test(
-    'lists every product from the API with its price',
-    { tag: ['@smoke', '@cross'] },
-    async ({ homePage, shopApi }) => {
-      const products = await shopApi.products()
+  test('lists every duck with its price', { tag: ['@smoke', '@cross'] }, async ({ homePage }) => {
+    await homePage.goto()
 
-      await homePage.goto()
-
-      await expect(homePage.productCards).toHaveCount(products.length)
-      for (const product of products) {
-        await expect(homePage.product(product.name).price).toHaveText(`$${product.price.toFixed(2)}`)
-      }
-    },
-  )
+    // Written out: expected values taken from the same store that renders the page would agree with any bug in it
+    await expect(homePage.productCards.getByRole('heading')).toHaveText([
+      'Classic Duck',
+      'Debug Duck',
+      'Pirate Duck',
+      'Astronaut Duck',
+      'Flaky Duck',
+      'Hotfix Duck',
+    ])
+    await expect(homePage.productPrices).toHaveText(['$9.99', '$14.50', '$12.00', '$19.99', '$13.49', '$17.99'])
+  })
 })

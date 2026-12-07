@@ -1,5 +1,6 @@
 // Quick view dialog: moves focus in, traps Tab, closes on Escape, returns focus to the opener.
-const { bugs, products } = JSON.parse(document.getElementById('quick-view-data').textContent)
+const data = JSON.parse(document.getElementById('quick-view-data').textContent)
+const { products } = data
 const dialog = document.getElementById('quick-view')
 const backdrop = document.querySelector('.modal-backdrop')
 const closeButton = document.getElementById('quick-view-close')
@@ -10,7 +11,7 @@ const focusable = () => [...dialog.querySelectorAll('button, [href], input:not([
 
 function open(product, button) {
   opener = button
-  document.getElementById('quick-view-image').src = `/img/${product.id}.svg`
+  document.getElementById('quick-view-image').src = `/img/${product.id}`
   document.getElementById('quick-view-title').textContent = product.name
   document.getElementById('quick-view-description').textContent = product.description
   document.getElementById('quick-view-price').textContent = money(product.price)
@@ -23,7 +24,7 @@ function open(product, button) {
 function close() {
   dialog.hidden = true
   backdrop.hidden = true
-  if (!bugs.includes('modal-no-focus-return')) opener?.focus()
+  if (!hasBug(data, 'modal-no-focus-return')) opener?.focus()
   else document.activeElement?.blur()
 }
 
@@ -32,7 +33,7 @@ dialog.addEventListener('keydown', (event) => {
     close()
     return
   }
-  if (event.key !== 'Tab' || bugs.includes('modal-no-trap')) return
+  if (event.key !== 'Tab' || hasBug(data, 'modal-no-trap')) return
   const items = focusable()
   const first = items[0]
   const last = items[items.length - 1]

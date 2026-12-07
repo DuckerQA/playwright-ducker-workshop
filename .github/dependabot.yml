@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # Actions are pinned to commit SHAs (a tag can be moved to other code); Dependabot keeps the SHA and its comment current
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Upgraded by hand: the version must match the Docker image in ci.yml and compose.yaml,
+      # and the visual baselines are regenerated in that image
+      - dependency-name: '@playwright/test'
+      - dependency-name: 'playwright*'
