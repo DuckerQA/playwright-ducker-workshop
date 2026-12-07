@@ -10,7 +10,6 @@ const details = document.getElementById('pickup-details')
 const pointById = new Map(config.points.map((p) => [p.id, p]))
 
 // --- Map ---
-L.Icon.Default.imagePath = '/vendor/leaflet/images/'
 const mapEl = document.getElementById('pickup-map')
 mapEl.hidden = false
 const map = L.map(mapEl, { scrollWheelZoom: false })
@@ -23,9 +22,25 @@ map.fitBounds(
   { padding: [24, 24] },
 )
 
+// Every pickup point has its own duck from the catalogue, floating on a buoy. The div is the button
+// (Leaflet gives it role="button" and the title as its name), so the photo inside is decorative.
+const duckAt = { waw: 'classic', krk: 'debug', ber: 'flaky', lon: 'hotfix', lis: 'pirate', nyc: 'astronaut' }
+const buoy = (point) =>
+  L.divIcon({
+    className: 'duck-pin',
+    html: `<span class="duck-buoy"><img src="/img/${duckAt[point.id] ?? 'classic'}" alt="" width="34" height="34"></span>`,
+    iconSize: [48, 48],
+    iconAnchor: [24, 24],
+    tooltipAnchor: [0, -26],
+  })
+const markers = new Map()
+
 config.points.forEach((point, index) => {
-  // Leaflet markers are keyboard-focusable; alt and title give them the point's name
-  const marker = L.marker([point.lat, point.lng], { title: point.name, alt: point.name, keyboard: true }).addTo(map)
+  // Leaflet markers are keyboard-focusable; the title gives them the point's name
+  const marker = L.marker([point.lat, point.lng], { icon: buoy(point), title: point.name, keyboard: true })
+    .bindTooltip(point.name, { direction: 'top', className: 'duck-tooltip' })
+    .addTo(map)
+  markers.set(point.id, marker)
   // Seeded bug: the handler reads the neighbour in the list
   const target = has('map-marker-off-by-one') ? config.points[(index + 1) % config.points.length] : point
   marker.on('click', () => select(target.id))
@@ -38,6 +53,7 @@ config.points.forEach((point, index) => {
   })
 })
 let youAreHere = null
+let swimRoute = null
 
 // --- Selection (from a pin or from the list) ---
 function select(id) {
@@ -49,6 +65,7 @@ function select(id) {
   for (const choose of list.querySelectorAll('button[data-point]')) {
     choose.setAttribute('aria-pressed', String(choose.dataset.point === id))
   }
+  for (const [pointId, marker] of markers) marker.getElement()?.classList.toggle('is-selected', pointId === id)
   map.setView([point.lat, point.lng], 12)
 }
 
@@ -96,9 +113,24 @@ async function showNearest({ coords }) {
   const points = await response.json()
   render(points)
   youAreHere?.remove()
-  youAreHere = L.circleMarker([coords.latitude, coords.longitude], { radius: 8, color: '#2156d9' })
-    .bindTooltip('You are here')
+  swimRoute?.remove()
+  youAreHere = L.circleMarker([coords.latitude, coords.longitude], {
+    radius: 8,
+    color: '#17150f',
+    weight: 3,
+    fillColor: '#ffc83d',
+    fillOpacity: 1,
+  })
+    .bindTooltip('You are here', { className: 'duck-tooltip' })
     .addTo(map)
+  // A dashed swim route to the nearest point
+  swimRoute = L.polyline(
+    [
+      [coords.latitude, coords.longitude],
+      [points[0].lat, points[0].lng],
+    ],
+    { color: '#17150f', weight: 3, dashArray: '2 9', lineCap: 'round', interactive: false },
+  ).addTo(map)
   map.fitBounds(
     [
       [coords.latitude, coords.longitude],

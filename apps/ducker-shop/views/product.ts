@@ -1,4 +1,12 @@
-import { catalogStock, imageFile, productDetails, type Product, type Review } from '../data.ts'
+import {
+  catalogStock,
+  discountCodes,
+  FREE_SHIPPING_FROM,
+  imageFile,
+  productDetails,
+  type Product,
+  type Review,
+} from '../data.ts'
 import { esc, fieldErrors, layout, messagePage, money, type ViewContext } from './layout.ts'
 
 export interface ReviewForm {
@@ -8,6 +16,13 @@ export interface ReviewForm {
 }
 
 const stockText = (n: number) => (n > 5 ? 'In stock' : `Only ${n} left`)
+
+// Shop-wide perks under the photo. The numbers come from the same constants checkout uses.
+const perks = `<ul class="product-perks" aria-label="Perks">
+          <li><span aria-hidden="true">🚚</span> Free standard shipping from ${money(FREE_SHIPPING_FROM)}</li>
+          <li><span aria-hidden="true">📍</span> <a href="/pickup">Pick up at a duck point</a></li>
+          <li><span aria-hidden="true">🏷️</span> ${Math.round((discountCodes.DUCK10 ?? 0) * 100)}% off with code <code>DUCK10</code></li>
+        </ul>`
 
 // Structured data for search engines. `<` is escaped so no text can close the script tag.
 function jsonLd(ctx: ViewContext, origin: string, product: Product, rating: { average: number | null; count: number }) {
@@ -115,8 +130,11 @@ export function productPage(
       </ol>
     </nav>
     <article class="product-detail" aria-labelledby="product-title">
-      <div class="product-media" style="--tint: ${product.color}">
-        <img src="/img/${product.id}" alt="${esc(product.name)}" width="480" height="480">
+      <div class="product-aside">
+        <div class="product-media" style="--tint: ${product.color}">
+          <img src="/img/${product.id}" alt="${esc(product.name)}" width="480" height="480">
+        </div>
+        ${perks}
       </div>
       <div class="product-info">
         <h1 id="product-title">${esc(product.name)}</h1>

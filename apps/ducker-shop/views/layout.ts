@@ -80,10 +80,14 @@ export function layout(ctx: ViewContext, title: string, body: string, scripts = 
     <div class="header-inner">
     <a class="logo" href="/">${logoMark}<span class="logo-name">Ducker Shop</span></a>
     <nav aria-label="Main">
+      <a href="/cart" class="cart-shortcut">${t.cart} <span class="badge">${ctx.cartCount}</span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" hidden><span class="visually-hidden">Menu</span></button>
+      <div class="nav-menu" id="nav-menu">
       <a href="/">${t.products}</a>
       <a href="/deals">Deals</a>
-      <a href="/cart"${ctx.bugs.has('ghost-label') ? ' aria-label="Shopping bag"' : ''}>${t.cart} <span class="badge" data-testid="cart-count">${ctx.cartCount}</span></a>
+      <a href="/cart" class="cart-link"${ctx.bugs.has('ghost-label') ? ' aria-label="Shopping bag"' : ''}>${t.cart} <span class="badge" data-testid="cart-count">${ctx.cartCount}</span></a>
       ${account}
+      </div>
     </nav>
     </div>
   </header>
@@ -92,7 +96,7 @@ ${body}
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a>. No real ducks are sold. <a href="/pickup">Find a pickup point</a> · <a href="/sitemap">All pages and test accounts</a>.</p>
+      <p><strong>Ducker Shop</strong> is a demo shop for testing practice, built for the <a href="https://ducker-website.vercel.app/blog">DuckerQA blog</a> and as a training ground for AI testing agents. No real ducks are sold. <a href="/pickup">Find a pickup point</a> · <a href="/sitemap">All pages and test accounts</a>.</p>
       <p>Sandbox cards: <code>4242 4242 4242 4242</code> approved, <code>4000 0000 0000 0002</code> declined.</p>
     </div>
   </footer>
@@ -100,6 +104,7 @@ ${body}
   <script src="/bug-flags.js" defer></script>
   <script src="/sw-register.js" defer></script>
   <script src="/announce.js" defer></script>
+  <script src="/nav.js" defer></script>
   ${scripts}
 </body>
 </html>`
