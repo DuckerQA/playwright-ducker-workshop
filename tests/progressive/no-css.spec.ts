@@ -1,12 +1,18 @@
 import { test, expect } from '@fixtures'
 
 test.describe('Without CSS', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.route('**/*.css', (route) => route.abort())
-  })
-
   test('content is still in a sensible order and usable', async ({ page, homePage }) => {
+    const blocked: string[] = []
+    await page.route('**/*.css', (route) => {
+      blocked.push(new URL(route.request().url()).pathname)
+      return route.abort()
+    })
     await homePage.goto()
+
+    // The page really is unstyled: its stylesheet was requested and blocked...
+    expect(blocked).toContain('/styles.css')
+    // ...and the skip link, moved off-screen by styles.css, sits on screen at the top
+    await expect(homePage.skipLink).toBeInViewport()
 
     // Unstyled, the DOM order is the reading order
     await expect(page.getByRole('main')).toMatchAriaSnapshot(`

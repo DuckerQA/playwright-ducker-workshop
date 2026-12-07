@@ -14,6 +14,9 @@ export class DealsPage {
   readonly duckOfTheDay: Locator
   readonly chatButton: Locator
   readonly promo: Locator
+  readonly saleTimer: Locator
+  readonly jsFallback: Locator
+  readonly allProductsLink: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -28,6 +31,10 @@ export class DealsPage {
     this.duckOfTheDay = page.getByRole('complementary', { name: 'Duck of the day' })
     this.chatButton = page.getByRole('button', { name: 'Chat with us' })
     this.promo = page.getByRole('complementary', { name: 'Promotion' })
+    this.saleTimer = page.getByRole('timer')
+    // What the page says when JavaScript is off
+    this.jsFallback = page.getByText('The deals page needs JavaScript.')
+    this.allProductsLink = page.getByRole('link', { name: 'all products' })
   }
 
   // The slow third-party chat script holds back the `load` event by ~1.5 s. Our page doesn't need it:

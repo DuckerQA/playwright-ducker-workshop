@@ -149,7 +149,9 @@ api.patch('/users/:id', requireApi('admin'), (req, res) => {
   res.json(publicUser(user))
 })
 
-api.delete('/users/:id', requireApi('admin'), (req, res) => {
+// Only admins delete users; the editor-can-delete bug lets editors through too
+const canDeleteUsers = requireApi('admin', ...(bugs.has('editor-can-delete') ? (['editor'] as const) : []))
+api.delete('/users/:id', canDeleteUsers, (req, res) => {
   const user = findUser(req.params.id)
   if (!user) {
     res.status(404).json({ error: 'User not found' })

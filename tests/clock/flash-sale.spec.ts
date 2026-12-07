@@ -15,7 +15,7 @@ for (const { timezoneId, note } of zones) {
       await page.clock.setFixedTime(new Date('2026-12-04T22:00:00Z'))
       await dealsPage.goto()
 
-      await expect(page.getByRole('timer')).toHaveText('02:00:00')
+      await expect(dealsPage.saleTimer).toHaveText('02:00:00')
     })
   })
 }
@@ -25,7 +25,7 @@ test('the countdown ticks every second and starts over at midnight', async ({ pa
   await page.clock.install({ time: new Date('2026-12-04T23:59:00Z') })
   await dealsPage.goto()
   await page.clock.pauseAt(new Date('2026-12-04T23:59:58Z'))
-  const timer = page.getByRole('timer')
+  const timer = dealsPage.saleTimer
   await expect(timer).toHaveText('00:00:02')
 
   // Fake time: three seconds pass instantly, and the test never waits for real ones

@@ -23,13 +23,12 @@ test.describe('Product page metadata', () => {
       // The preview text is the page's own one-line description. Both written out: read from the page,
       // the expected value would agree with an empty or wrong description on both sides.
       await expect(productPage.description).toHaveText(description)
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description)
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${origin}/products/${id}`)
+      await expect(productPage.metaDescription).toHaveAttribute('content', description)
+      await expect(productPage.canonicalLink).toHaveAttribute('href', `${origin}/products/${id}`)
       // Absolute URLs: Open Graph requires them
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`^${origin}/img/`))
+      await expect(productPage.ogImage).toHaveAttribute('content', new RegExp(`^${origin}/img/`))
 
-      const raw: unknown = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '')
-      const jsonLd = ProductJsonLd.parse(raw)
+      const jsonLd = ProductJsonLd.parse(await productPage.structuredData())
       expect(jsonLd).toMatchObject({ sku: id, name, offers: { price, priceCurrency: 'USD' } })
       expect(jsonLd.image).toMatch(new RegExp(`^${origin}/img/${id}\\.`))
     })
@@ -41,10 +40,9 @@ test.describe('Product page metadata', () => {
     { id: 'flaky', aggregateRating: { ratingValue: 2, reviewCount: 1 } },
   ]
   for (const { id, aggregateRating } of ratings) {
-    test(`${id}: the rating in the structured data is the reviews' average`, async ({ page }) => {
-      await page.goto(`/products/${id}`)
-      const raw: unknown = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '')
-      expect(ProductJsonLd.parse(raw).aggregateRating).toEqual(aggregateRating)
+    test(`${id}: the rating in the structured data is the reviews' average`, async ({ productPage }) => {
+      await productPage.goto(id)
+      expect(ProductJsonLd.parse(await productPage.structuredData()).aggregateRating).toEqual(aggregateRating)
     })
   }
 })

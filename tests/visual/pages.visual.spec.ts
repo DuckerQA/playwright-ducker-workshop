@@ -26,7 +26,12 @@ test.describe('Visual regression', { tag: '@visual' }, () => {
   test('deals page, with the moving parts masked', async ({ page, dealsPage }) => {
     // The third-party chat shows up on its own schedule: keep it out instead of racing it
     await page.route('**/thirdparty/**', (route) => route.abort())
-    await page.clock.setFixedTime(new Date('2026-12-04T12:00:00Z'))
+    // A fixed time alone still lets timers run: deals.js shows a promo 800 ms after load, so the capture would
+    // sometimes include it. Fake timers, paused before the page loads: the countdown shows 12:00:00 and no timer
+    // fires at all, so the promo stays hidden (as in the baseline).
+    const now = new Date('2026-12-04T12:00:00Z')
+    await page.clock.install({ time: now })
+    await page.clock.pauseAt(now)
     await dealsPage.goto()
     await expect(dealsPage.status).toHaveText('4 deals')
     // The duck of the day changes daily: masked, so only its box is compared

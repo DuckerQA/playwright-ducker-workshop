@@ -165,7 +165,7 @@ pages.post('/login', (req, res) => {
     return
   }
   setSessionCookie(res, createSession(user).token)
-  res.redirect(303, next ?? '/account')
+  res.redirect(303, bugs.has('login-ignores-next') ? '/account' : (next ?? '/account'))
 })
 
 pages.post('/login/verify', (req, res) => {
@@ -237,7 +237,9 @@ pages.post('/admin/users/:id/role', requirePage('admin'), (req, res) => {
   res.redirect(303, `/admin/users?updated=${encodeURIComponent(user.email)}`)
 })
 
-pages.post('/admin/users/:id/delete', requirePage('admin'), (req, res) => {
+// Only admins delete users; the editor-can-delete bug lets editors through too
+const canDeleteUsers = requirePage('admin', ...(bugs.has('editor-can-delete') ? (['editor'] as const) : []))
+pages.post('/admin/users/:id/delete', canDeleteUsers, (req, res) => {
   const user = findUser(req.params.id)
   if (!user || user.id === userOf(res).id) {
     res.sendStatus(400)

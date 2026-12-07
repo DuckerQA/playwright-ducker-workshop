@@ -8,7 +8,7 @@ test.describe('Critical path', () => {
   test(
     'a customer buys a duck and finds the order in their account',
     { tag: ['@smoke', '@cross'] },
-    async ({ page, customer: _customer, homePage, checkoutPage, orderPage, accountPage }) => {
+    async ({ customer: _customer, homePage, checkoutPage, orderPage, accountPage }) => {
       await homePage.goto()
       await homePage.product('Pirate Duck').addToCart()
       await expect(homePage.header.cartCount).toHaveText('1')
@@ -31,7 +31,6 @@ test.describe('Critical path', () => {
       await accountPage.goto()
       await expect(accountPage.order(orderId!)).toContainText('$21.99')
       await expect(accountPage.header.cartCount).toHaveText('0')
-      await expect(page).toHaveURL('/account')
     },
   )
 })

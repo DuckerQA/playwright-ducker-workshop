@@ -67,6 +67,11 @@ export const BUGS = {
     article: 'mastering-locators',
     caughtBy: 'tests/auth/login.spec.ts',
   },
+  'login-ignores-next': {
+    description: 'The login form always lands on /account, ignoring the page that sent the visitor to log in',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/product/reviews.spec.ts',
+  },
   'login-no-error': {
     description: 'A wrong password reloads the form without any error message (WCAG 3.3.1)',
     article: 'advanced-authentication',
@@ -92,6 +97,11 @@ export const BUGS = {
     description: 'Any logged-in user can list all users through GET /api/users',
     article: 'advanced-authentication',
     caughtBy: 'tests/api/users.api.spec.ts',
+  },
+  'editor-can-delete': {
+    description: 'Editors have no Delete button, but the server lets them delete users (API and form route)',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/auth/roles.spec.ts',
   },
   'validation-missing': {
     description: 'POST /api/users accepts an invalid email address',

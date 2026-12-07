@@ -21,9 +21,9 @@ const IndexedDbState = z.object({
 // Chromium: Clear-Site-Data and the IndexedDB snapshot in storageState are the subject here
 test.describe('Wishlist (IndexedDB)', () => {
   test('a saved duck is stored in IndexedDB and listed on the wishlist page', async ({
-    page,
     context,
     productPage,
+    wishlistPage,
   }) => {
     await productPage.goto('flaky')
     await productPage.wishlistToggle.click()
@@ -39,19 +39,23 @@ test.describe('Wishlist (IndexedDB)', () => {
       expect.objectContaining({ id: 'flaky', name: 'Flaky Duck' }),
     )
 
-    await page.goto('/wishlist')
-    await expect(page.getByRole('status')).toHaveText('1 saved duck')
-    await expect(page.getByRole('list', { name: 'Saved ducks' })).toContainText('Flaky Duck')
+    await wishlistPage.goto()
+    await expect(wishlistPage.status).toHaveText('1 saved duck')
+    await expect(wishlistPage.items).toContainText('Flaky Duck')
   })
 
-  test('logging out clears the wishlist for the next person', async ({ customer: _customer, page, productPage }) => {
+  test('logging out clears the wishlist for the next person', async ({
+    customer: _customer,
+    productPage,
+    wishlistPage,
+  }) => {
     await productPage.goto('hotfix')
     await productPage.wishlistToggle.click()
     await expect(productPage.wishlistToggle).toHaveAttribute('aria-pressed', 'true')
 
     await productPage.header.logoutButton.click()
-    await page.goto('/wishlist')
+    await wishlistPage.goto()
 
-    await expect(page.getByRole('status')).toHaveText('Your wishlist is empty')
+    await expect(wishlistPage.status).toHaveText('Your wishlist is empty')
   })
 })

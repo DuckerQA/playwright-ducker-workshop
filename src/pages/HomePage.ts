@@ -8,6 +8,7 @@ export class HomePage {
   readonly page: Page
   readonly strings: Strings
   readonly header: SiteHeader
+  readonly skipLink: Locator
   readonly heading: Locator
   readonly status: Locator
   readonly productCards: Locator
@@ -20,6 +21,8 @@ export class HomePage {
     this.page = page
     this.strings = strings
     this.header = new SiteHeader(page.getByRole('banner'), strings)
+    // Off-screen until focused (styles.css); without CSS it is the first thing on the page
+    this.skipLink = page.getByRole('link', { name: strings.skipLink })
     this.heading = page.getByRole('heading', { level: 1 })
     this.status = page.getByRole('status')
     this.productCards = page.getByRole('region', { name: strings.products }).getByRole('article')

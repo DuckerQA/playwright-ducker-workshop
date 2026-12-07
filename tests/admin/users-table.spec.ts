@@ -23,10 +23,7 @@ test.describe('Admin users table', () => {
     await adminUsersPage.filter('test.com')
 
     // Row filtered by a nested element, then the action inside that row. No loops, no nth().
-    await adminUsersPage.rows
-      .filter({ has: page.getByTestId('status-badge').filter({ hasText: /^Active$/ }) })
-      .getByRole('link', { name: 'View' })
-      .click()
+    await adminUsersPage.view(adminUsersPage.rowsWithStatus('Active'))
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jane Doe')
   })

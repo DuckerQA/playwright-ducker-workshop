@@ -11,6 +11,8 @@ import { PickupPage } from '@pages/PickupPage'
 import { ProductPage } from '@pages/ProductPage'
 import { RegisterPage } from '@pages/RegisterPage'
 import { SalaryPage } from '@pages/SalaryPage'
+import { SitemapPage } from '@pages/SitemapPage'
+import { WishlistPage } from '@pages/WishlistPage'
 import { stringsFor, type Strings } from '../locales'
 
 interface PageFixtures {
@@ -27,6 +29,8 @@ interface PageFixtures {
   dealsPage: DealsPage
   registerPage: RegisterPage
   salaryPage: SalaryPage
+  sitemapPage: SitemapPage
+  wishlistPage: WishlistPage
 }
 
 export const test = base.extend<PageFixtures>({
@@ -44,4 +48,6 @@ export const test = base.extend<PageFixtures>({
   dealsPage: async ({ page }, use) => use(new DealsPage(page)),
   registerPage: async ({ page }, use) => use(new RegisterPage(page)),
   salaryPage: async ({ page }, use) => use(new SalaryPage(page)),
+  sitemapPage: async ({ page }, use) => use(new SitemapPage(page)),
+  wishlistPage: async ({ page }, use) => use(new WishlistPage(page)),
 })

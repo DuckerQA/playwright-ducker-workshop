@@ -25,7 +25,7 @@ test.describe('Product reviews', () => {
     // The visitor sees the markup as typed...
     await expect(productPage.review(testInfo.testId)).toContainText(payload)
     // ...and the page gained no element and ran no script from it
-    await expect(page.getByTestId('injected')).toHaveCount(0)
+    await expect(productPage.injectedFromReview).toHaveCount(0)
     expect(await page.evaluate(() => 'pwned' in window)).toBe(false)
   })
 
@@ -38,12 +38,21 @@ test.describe('Product reviews', () => {
     await expect(productPage.reviewText).toHaveValue('Forgot the stars')
   })
 
-  test('a guest is sent to log in and comes back to the reviews', async ({ page, productPage }) => {
+  test('a guest is sent to log in and comes back to the reviews', async ({
+    page,
+    productPage,
+    loginPage,
+    createUser,
+  }) => {
+    const user = await createUser()
     await productPage.goto('debug')
     await productPage.loginToReview.click()
 
     await expect(page).toHaveURL(/\/login\?/)
-    // After logging in, the customer lands back on the reviews of the same duck
-    expect(new URL(page.url()).searchParams.get('next')).toBe('/products/debug#reviews')
+    await loginPage.login(user.email, user.password)
+
+    // After logging in, the customer lands back on the reviews of the same duck, ready to write one
+    await expect(page).toHaveURL('/products/debug#reviews')
+    await expect(productPage.reviewText).toBeVisible()
   })
 })

@@ -20,6 +20,11 @@ export class ProductPage {
   readonly postReviewButton: Locator
   readonly reviewErrors: Locator
   readonly loginToReview: Locator
+  readonly injectedFromReview: Locator
+  readonly metaDescription: Locator
+  readonly canonicalLink: Locator
+  readonly ogImage: Locator
+  readonly jsonLd: Locator
 
   constructor(page: Page, strings: Strings = stringsFor()) {
     this.page = page
@@ -40,6 +45,13 @@ export class ProductPage {
     this.postReviewButton = this.reviews.getByRole('button', { name: 'Post review' })
     this.reviewErrors = this.reviews.getByRole('alert')
     this.loginToReview = this.reviews.getByRole('link', { name: 'Log in' })
+    // The marker the XSS review payload carries: it must never become an element anywhere on the page
+    this.injectedFromReview = page.getByTestId('injected')
+    // <head>: what search engines and link previews read
+    this.metaDescription = page.locator('meta[name="description"]')
+    this.canonicalLink = page.locator('link[rel="canonical"]')
+    this.ogImage = page.locator('meta[property="og:image"]')
+    this.jsonLd = page.locator('script[type="application/ld+json"]')
   }
 
   async goto(productId: string) {
@@ -55,6 +67,11 @@ export class ProductPage {
     if (stars) await this.reviews.getByRole('radio', { name: `${stars} star${stars === 1 ? '' : 's'}` }).check()
     await this.reviewText.fill(text)
     await this.postReviewButton.click()
+  }
+
+  // Parsed but unchecked: the spec validates it with a schema
+  async structuredData(): Promise<unknown> {
+    return JSON.parse((await this.jsonLd.textContent()) ?? '')
   }
 
   review(text: string) {

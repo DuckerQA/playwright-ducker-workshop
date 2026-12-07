@@ -21,10 +21,12 @@ test.describe('Accessibility scan (axe, WCAG 2.2 AA)', { tag: '@a11y' }, () => {
     })
   }
 
-  test('checkout page has no detectable violations', async ({ customer: _customer, homePage, page }) => {
+  test('checkout page has no detectable violations', async ({ customer: _customer, homePage, checkoutPage, page }) => {
     await homePage.goto()
     await homePage.product('Classic Duck').addToCart()
-    await page.goto('/checkout')
+    await checkoutPage.goto()
+    // With an empty cart /checkout has no form: make sure the scan sees the page it is named after
+    await expect(checkoutPage.placeOrderButton).toBeVisible()
     await expect(page).toHaveNoA11yViolations()
   })
 

@@ -28,10 +28,10 @@ test.describe('Without JavaScript', () => {
     await expect(homePage.product('Classic Duck').quickViewButton).toBeHidden()
   })
 
-  test('the JS-only deals page explains itself and links to the products', async ({ page }) => {
-    await page.goto('/deals')
-    await expect(page.getByText('The deals page needs JavaScript.')).toBeVisible()
-    await page.getByRole('link', { name: 'all products' }).click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rubber ducks for testers')
+  test('the JS-only deals page explains itself and links to the products', async ({ dealsPage, homePage }) => {
+    await dealsPage.goto()
+    await expect(dealsPage.jsFallback).toBeVisible()
+    await dealsPage.allProductsLink.click()
+    await expect(homePage.heading).toHaveText('Rubber ducks for testers')
   })
 })
