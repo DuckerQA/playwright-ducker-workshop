@@ -30,10 +30,10 @@ function render(deals) {
       card.className = 'product-card'
       card.setAttribute('aria-labelledby', `deal-${deal.id}`)
       card.innerHTML = `<div class="product-media"><img src="/img/${deal.id}" alt="" width="160" height="160"></div>
-        <h2 id="deal-${deal.id}"></h2>
+        <h2 id="deal-${deal.id}"><a href="/products/${deal.id}"></a></h2>
         <p class="price"><span class="visually-hidden">Now </span>${money(deal.price)} <s><span class="visually-hidden">was </span>${money(deal.was)}</s></p>
         <p data-testid="stock" data-stock-for="${deal.id}"></p>`
-      card.querySelector('h2').textContent = deal.name
+      card.querySelector('h2 a').textContent = deal.name
       return card
     }),
   )

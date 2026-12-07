@@ -11,6 +11,11 @@ export const BUGS = {
     article: '3d-view-tool',
     caughtBy: 'tests/cart/add-to-cart.spec.ts',
   },
+  'card-link-covers-buttons': {
+    description: 'The card-wide product link covers the buttons: "Add to cart" opens the product page instead',
+    article: 'mastering-locators',
+    caughtBy: 'tests/cart/add-to-cart.spec.ts',
+  },
   'cart-noop': {
     description: 'Add to cart shows the success message but does not store the item',
     article: 'law-of-assertions',

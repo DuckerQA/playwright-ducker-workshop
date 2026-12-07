@@ -626,6 +626,7 @@ main {
 .promo-overlay {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: transparent;
 }
 
@@ -1170,6 +1171,32 @@ main > section {
 .product-card h2 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* The whole card opens the product page ("stretched link"): the name's link covers the card,
+   and the card's own controls sit above it, so they stay clickable */
+.product-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.product-card form,
+.product-card button {
+  position: relative;
+  z-index: 2;
+}
+
+.product-card:has(h2 a) {
+  cursor: pointer;
+}
+
+/* Keyboard focus is on the small name link: show it on the whole card */
+.product-card:has(h2 a:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .product-card h2 a:hover {

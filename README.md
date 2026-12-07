@@ -1,6 +1,6 @@
 # Playwright Ducker Workshop
 
-Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 57 bugs you can switch on.
+Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 58 bugs you can switch on.
 
 The idea: every test here has to prove that it can fail. Each seeded bug names the spec that should catch it, and CI turns the bugs on one at a time to check that those specs go red.
 
@@ -78,6 +78,7 @@ Every test, grouped by area, with the seeded bugs it must catch: [docs/TEST-CATA
 | Bug                          | What breaks                                                                                           | Caught by                                            | Article                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `overlay`                    | An invisible element covers the "Add to cart" buttons                                                 | `tests/cart/add-to-cart.spec.ts`                     | [3d-view-tool](https://ducker-website.vercel.app/blog/3d-view-tool/)                                   |
+| `card-link-covers-buttons`   | The card-wide product link covers the buttons: "Add to cart" opens the product page instead           | `tests/cart/add-to-cart.spec.ts`                     | [mastering-locators](https://ducker-website.vercel.app/blog/mastering-locators/)                       |
 | `cart-noop`                  | Add to cart shows the success message but does not store the item                                     | `tests/cart/add-to-cart.spec.ts`                     | [law-of-assertions](https://ducker-website.vercel.app/blog/law-of-assertions/)                         |
 | `payment-error-leak`         | A declined card shows the raw status code and internal decline reason                                 | `tests/checkout/payment-errors.spec.ts`              | [law-of-assertions](https://ducker-website.vercel.app/blog/law-of-assertions/)                         |
 | `analytics-wrong-value`      | The purchase analytics event reports the order value in cents                                         | `tests/checkout/payload-and-analytics.spec.ts`       | [law-of-assertions](https://ducker-website.vercel.app/blog/law-of-assertions/)                         |

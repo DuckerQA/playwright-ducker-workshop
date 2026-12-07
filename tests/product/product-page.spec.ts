@@ -16,6 +16,32 @@ test.describe('Product page', () => {
     )
   })
 
+  test('clicking anywhere on a card, not only the name, opens the product page', async ({ page, homePage }) => {
+    await homePage.goto()
+    // The photo area, well away from the name: the whole card is the link ("stretched link")
+    await homePage.product('Hotfix Duck').root.click({ position: { x: 40, y: 60 } })
+
+    await expect(page).toHaveURL('/products/hotfix')
+  })
+
+  test('a deal card opens its product page too', async ({ page, dealsPage }) => {
+    await dealsPage.goto()
+    await dealsPage.deal('Pirate Duck').root.click({ position: { x: 40, y: 60 } })
+
+    await expect(page).toHaveURL('/products/pirate')
+  })
+
+  test('the card link is one Tab stop, and the whole card shows the focus', async ({ page, homePage }) => {
+    await homePage.goto()
+    const card = homePage.product('Classic Duck')
+    await card.root.getByRole('link', { name: 'Classic Duck' }).focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+
+    await expect(card.root.getByRole('link', { name: 'Classic Duck' })).toBeFocused()
+    await expect(card.root).toHaveCSS('outline-style', 'solid')
+  })
+
   test('the quantity picked on the page goes to the cart', async ({ productPage }) => {
     await productPage.goto('classic')
     await productPage.addToCart(3)

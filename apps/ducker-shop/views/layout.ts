@@ -23,6 +23,7 @@ function bugStyles({ bugs }: ViewContext) {
     bugs.has('focus-outline-none') && '.product-card button:focus-visible { outline: none; }',
     bugs.has('css-order') && '.product-grid .product-card:first-child { order: 99; }',
     bugs.has('card-shadow-lost') && '.product-card { box-shadow: none; }',
+    bugs.has('card-link-covers-buttons') && '.product-card h2 a::after { z-index: 4; }',
   ].filter(Boolean)
   return css.length ? `<style>${css.join(' ')}</style>` : ''
 }
