@@ -13,13 +13,6 @@ test.describe('Home page', () => {
       'Flaky Duck',
       'Hotfix Duck',
     ])
-    await expect(homePage.productCards.locator('.price')).toHaveText([
-      '$9.99',
-      '$14.50',
-      '$12.00',
-      '$19.99',
-      '$13.49',
-      '$17.99',
-    ])
+    await expect(homePage.productPrices).toHaveText(['$9.99', '$14.50', '$12.00', '$19.99', '$13.49', '$17.99'])
   })
 })

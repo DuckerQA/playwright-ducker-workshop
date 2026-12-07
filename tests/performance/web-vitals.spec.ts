@@ -28,7 +28,7 @@ test.describe('Home page Web Vitals', () => {
   test(`layout stays put while content loads (CLS < ${BUDGET.cls})`, async ({ page, homePage }) => {
     await homePage.goto()
     // The late content has arrived: everything that could shift the layout has happened
-    await expect(page.locator('#promo-bar')).toHaveText(/free rubber-duck sticker/)
+    await expect(homePage.promo).toHaveText(/free rubber-duck sticker/)
 
     // The text is in the DOM, but its layout-shift entry is only reported after the next rendered frame.
     // Two animation frames: the first renders the shift, by the second the observer has delivered it.

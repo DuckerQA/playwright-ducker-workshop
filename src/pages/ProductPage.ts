@@ -7,6 +7,7 @@ export class ProductPage {
   readonly header: SiteHeader
   readonly heading: Locator
   readonly breadcrumbs: Locator
+  readonly description: Locator
   readonly price: Locator
   readonly stock: Locator
   readonly quantity: Locator
@@ -26,6 +27,7 @@ export class ProductPage {
     this.heading = page.getByRole('heading', { level: 1 })
     this.breadcrumbs = page.getByRole('navigation', { name: 'Breadcrumb' })
     const product = page.getByRole('article')
+    this.description = product.locator('.lede')
     this.price = product.locator('.price')
     this.stock = product.getByTestId('stock')
     this.quantity = product.getByLabel('Quantity')

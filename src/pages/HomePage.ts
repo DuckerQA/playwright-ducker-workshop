@@ -11,6 +11,8 @@ export class HomePage {
   readonly heading: Locator
   readonly status: Locator
   readonly productCards: Locator
+  readonly productPrices: Locator
+  readonly promo: Locator
   readonly nav: Locator
   readonly quickView: QuickViewDialog
 
@@ -21,6 +23,9 @@ export class HomePage {
     this.heading = page.getByRole('heading', { level: 1 })
     this.status = page.getByRole('status')
     this.productCards = page.getByRole('region', { name: strings.products }).getByRole('article')
+    this.productPrices = this.productCards.locator('.price')
+    // Filled in late by promo.js: tests wait for its text before measuring or comparing the page
+    this.promo = page.locator('#promo-bar')
     this.nav = page.getByRole('navigation', { name: 'Main' })
     this.quickView = new QuickViewDialog(page.getByRole('dialog'))
   }

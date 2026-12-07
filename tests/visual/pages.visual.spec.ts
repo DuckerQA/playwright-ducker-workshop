@@ -8,7 +8,7 @@ test.describe('Visual regression', { tag: '@visual' }, () => {
   test('home page', async ({ page, homePage }) => {
     await homePage.goto()
     // The promo text arrives late: wait for the final state, not for a fixed time
-    await expect(page.locator('#promo-bar')).toHaveText(/free rubber-duck sticker/)
+    await expect(homePage.promo).toHaveText(/free rubber-duck sticker/)
     await expect(page).toHaveScreenshot('home.png', { fullPage: true })
   })
 
@@ -52,7 +52,7 @@ test.describe('Visual regression', { tag: '@visual' }, () => {
 
     test('home page', async ({ page, homePage }) => {
       await homePage.goto()
-      await expect(page.locator('#promo-bar')).toHaveText(/free rubber-duck sticker/)
+      await expect(homePage.promo).toHaveText(/free rubber-duck sticker/)
       await expect(page).toHaveScreenshot('home-mobile.png', { fullPage: true })
     })
   })
