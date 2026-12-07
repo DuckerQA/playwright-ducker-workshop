@@ -45,8 +45,9 @@ export const expect = base.extend({
     let pass = true
     let actual: unknown
     try {
-      if (this.isNot) await base(locator).not.toHaveAttribute('data-role', expected, options)
-      else await base(locator).toHaveAttribute('data-role', expected, options)
+      // The role the admin sees, not a data attribute
+      if (this.isNot) await base(locator).not.toHaveText(expected, options)
+      else await base(locator).toHaveText(expected, options)
     } catch (error) {
       pass = false
       actual = (error as { matcherResult?: { actual?: unknown } }).matcherResult?.actual

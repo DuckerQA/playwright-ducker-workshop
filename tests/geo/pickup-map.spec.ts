@@ -6,9 +6,24 @@ test.describe('Pickup map', () => {
   test('shows a pin for every pickup point', async ({ pickupPage }) => {
     await pickupPage.goto()
 
-    // Leaflet renders pins as keyboard-focusable buttons named after the point
-    await expect(pickupPage.map.getByRole('button', { name: /Duck|Quack|Bath|Rubber|Float|Squeak/ })).toHaveCount(6)
-    await expect(pickupPage.points).toHaveCount(6)
+    // Leaflet renders pins as keyboard-focusable buttons named after the point: one per point, each named right
+    await expect(pickupPage.map).toMatchAriaSnapshot(`
+      - region "Map of pickup points":
+        - button "Warsaw Duck Pond"
+        - button "Kraków Quack Corner"
+        - button "Berlin Bath House"
+        - button "London Rubber Dock"
+        - button "Lisbon Float Point"
+        - button "New York Squeak Hub"
+    `)
+    await expect(pickupPage.points).toHaveText([
+      'Warsaw Duck Pond',
+      'Kraków Quack Corner',
+      'Berlin Bath House',
+      'London Rubber Dock',
+      'Lisbon Float Point',
+      'New York Squeak Hub',
+    ])
   })
 
   test('clicking a pin shows that point, not another one', async ({ pickupPage }) => {

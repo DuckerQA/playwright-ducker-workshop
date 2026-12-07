@@ -4,12 +4,7 @@ const FILE_NAME = /\.(png|jpe?g|gif|svg|webp|avif)$/i
 const GENERIC = /^(image|img|photo|picture|graphic|icon)$/i
 
 test.describe('Image alternatives (WCAG 1.1.1)', { tag: '@a11y' }, () => {
-  test('axe image-alt: every image has an alt attribute', async ({ page }) => {
-    await page.goto('/')
-    await expect(page).toHaveNoA11yViolations({ rules: ['image-alt'] })
-  })
-
-  // axe is satisfied by alt="debug.webp". A human is not: check what the alt actually says.
+  // axe (the full scan in pages.a11y.spec.ts) is satisfied by alt="debug.webp". A human is not: check what the alt says.
   test('alt texts describe the product, not the file', async ({ homePage }) => {
     await homePage.goto()
     const images = homePage.productCards.getByRole('img')

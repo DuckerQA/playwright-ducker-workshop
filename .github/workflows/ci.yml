@@ -30,6 +30,9 @@ jobs:
       - run: npm run lint:selftest
       - run: npm run format:check
       - run: npm run readme:bugs -- --check
+      # Listing tests loads the config, which validates the env: public demo values are enough
+      - run: cp .env.example .env
+      - run: npm run test:catalog -- --check
 
   e2e:
     name: E2E (chromium + @cross on firefox/webkit)

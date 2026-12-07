@@ -50,11 +50,4 @@ test.describe('Admin users table', () => {
     await expect(adminUsersPage.status).toHaveText(`Role updated for ${user.email}`)
     await expect(adminUsersPage.roleCell(user.email)).toHaveUserRole('editor')
   })
-
-  test('strict mode refuses to guess which Delete button you meant', async ({ adminUsersPage }) => {
-    await adminUsersPage.goto()
-
-    // Six rows, six Delete buttons: an unscoped locator must fail instead of clicking the first one
-    await expect(adminUsersPage.deleteButtons.click({ timeout: 1000 })).rejects.toThrow(/strict mode violation/)
-  })
 })

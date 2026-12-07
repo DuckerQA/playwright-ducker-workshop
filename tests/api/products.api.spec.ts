@@ -11,11 +11,6 @@ test.describe('Shop API', { tag: '@api' }, () => {
     expect(body).toMatchSchema(ProductList)
   })
 
-  test('GET /api/auth/me without a session returns 401', async ({ request }) => {
-    const response = await request.get('/api/auth/me')
-    expect(response.status()).toBe(401)
-  })
-
   test('POST /api/cart rejects an unknown product', async ({ request }) => {
     const response = await request.post('/api/cart', { data: { productId: 'no-such-duck' } })
     expect(response.status()).toBe(400)

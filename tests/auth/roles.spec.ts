@@ -14,7 +14,9 @@ test.describe('Roles in the UI', () => {
     const users = new AdminUsersPage(adminPage)
     await users.goto()
 
-    await expect(users.deleteButtons).toHaveCount(await users.rows.count())
+    // count() doesn't wait: first make sure the table has rows, then that none lacks a Delete button
+    await expect(users.rows).not.toHaveCount(0)
+    await expect(users.rows.filter({ hasNot: adminPage.getByRole('button', { name: 'Delete' }) })).toHaveCount(0)
   })
 
   test.describe('as a regular user', () => {

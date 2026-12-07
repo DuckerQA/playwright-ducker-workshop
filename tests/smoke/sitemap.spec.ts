@@ -10,10 +10,10 @@ test.describe('Sitemap', () => {
     expect(paths.length).toBeGreaterThan(15)
 
     for (const path of paths) {
-      // Pages behind a login redirect (303) and the ops page asks for Basic auth (401): both are fine.
-      // A 404 or a 5xx means the list points at a page that is gone.
+      // A page (200), a page behind a login (303 to /login) or the ops page asking for Basic auth (401).
+      // Anything else (404, 5xx, a 403) means the list points at the wrong place.
       const response = await request.get(path, { maxRedirects: 0 })
-      expect.soft(response.status(), path).toBeLessThan(404)
+      expect.soft([200, 303, 401], path).toContain(response.status())
     }
   })
 

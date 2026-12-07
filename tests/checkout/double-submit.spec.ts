@@ -21,15 +21,21 @@ test.describe('Checkout', () => {
     })
     await checkoutPage.cardNumber.fill(TEST_CARDS.approved)
 
-    // A slow payment API keeps the first request in flight while the second click lands
+    // Hold every order request until both clicks have landed: the race happens every time, not when timing allows
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    let requests = 0
     await page.route('**/api/orders', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 500))
+      requests++
+      await gate
       await route.continue()
     })
     await checkoutPage.placeOrderButton.dblclick()
+    release()
 
     await expect(orderPage.heading).toHaveText('Order confirmed')
     const orders = await customer.api.request.get('/api/orders')
     expect(await orders.json()).toHaveLength(1)
+    expect(requests, 'the second click must not even send a request').toBe(1)
   })
 })

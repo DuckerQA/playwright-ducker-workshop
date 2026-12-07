@@ -16,7 +16,8 @@ test.describe('Add to cart', () => {
       // The message alone proves nothing: check that the cart really holds the item
       await cartPage.goto()
       await expect(cartPage.items).toHaveCount(1)
-      await expect(cartPage.item('Debug Duck')).toContainText('1')
+      // The Quantity cell, not the row: the row's "$14.50" contains a 1 too
+      await expect(cartPage.item('Debug Duck').getByRole('cell').first()).toHaveText('1')
       await expect(cartPage.total).toHaveText('$14.50')
     },
   )

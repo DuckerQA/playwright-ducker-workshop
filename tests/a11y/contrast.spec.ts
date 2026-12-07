@@ -17,9 +17,11 @@ function colours(locator: Locator) {
 }
 
 test.describe('Colour contrast', { tag: '@a11y' }, () => {
-  test('AA (1.4.3): axe finds no contrast problems at rest', async ({ page }) => {
-    await page.goto('/')
-    await expect(page).toHaveNoA11yViolations({ rules: ['color-contrast'] })
+  // The helper below computes every ratio in this file: prove it against values WCAG publishes
+  test('the contrast helper agrees with known ratios', () => {
+    expect(contrastRatio('rgb(0, 0, 0)', 'rgb(255, 255, 255)')).toBeCloseTo(21, 1)
+    expect(contrastRatio('rgb(118, 118, 118)', 'rgb(255, 255, 255)')).toBeCloseTo(4.54, 2)
+    expect(contrastRatio('rgb(255, 255, 255)', 'rgb(255, 255, 255)')).toBe(1)
   })
 
   test('AAA (1.4.6): product descriptions reach 7:1', async ({ homePage }) => {

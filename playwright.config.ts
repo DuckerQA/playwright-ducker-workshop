@@ -39,7 +39,8 @@ export default defineConfig({
     { name: 'setup', testMatch: /setup\/.*\.setup\.ts/ },
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'], grepInvert: /@visual/ },
     // Screenshots are compared against Linux baselines (the CI image), so this project exists on Linux only
-    ...(process.platform === 'linux'
+    // (CATALOG_ALL_PROJECTS: scripts/test-catalog.ts lists it everywhere; it never runs tests)
+    ...(process.platform === 'linux' || process.env.CATALOG_ALL_PROJECTS
       ? [{ name: 'visual', use: { ...devices['Desktop Chrome'] }, dependencies: ['setup'], grep: /@visual/ }]
       : []),
     // Other engines run only the @cross subset; the full suite on every engine rarely finds more

@@ -91,10 +91,8 @@ test.describe('Users API', { tag: '@api' }, () => {
         expect(body).toMatchSchema(ApiError)
         expect(body).toMatchObject({ details: expect.arrayContaining([expect.objectContaining({ field })]) })
         // And nothing was created
-        const list = UserList.parse(
-          await (await admin.get('/api/users', { params: { q: input.name.trim() || input.email } })).json(),
-        )
-        expect(list.filter((u) => u.email === input.email.toLowerCase())).toEqual([])
+        const list = UserList.parse(await (await admin.get('/api/users', { params: { q: input.email } })).json())
+        expect(list).toEqual([])
       })
     }
 
