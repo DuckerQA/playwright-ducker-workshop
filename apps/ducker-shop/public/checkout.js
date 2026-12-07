@@ -56,5 +56,10 @@ form?.addEventListener('submit', async (event) => {
     return
   }
   const details = (body.details ?? []).map((d) => `${d.field}: ${d.message}`)
+  // No field errors (a 5xx, an unexpected status): nothing for the user to fix, so don't ask them to
+  if (details.length === 0) {
+    errorBox.textContent = 'Something went wrong on our side. Please try again in a moment.'
+    return
+  }
   errorBox.textContent = ['Please fix the following:', ...details].join(' ')
 })

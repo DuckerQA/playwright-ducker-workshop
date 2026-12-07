@@ -25,15 +25,28 @@ test.describe('Payment errors', () => {
     await expect(page).toHaveURL('/checkout')
   })
 
-  test('the UI copes with a payment provider outage (mocked)', async ({ page, checkoutPage }) => {
-    // The real backend never returns this; route.fulfill lets us test the edge case anyway
-    await page.route('**/api/orders', (route) =>
-      route.fulfill({ status: 402, json: { error: 'Payment declined', code: 'processor_unavailable' } }),
-    )
+  test('the UI copes with the shop being unreachable (mocked)', async ({ page, checkoutPage }) => {
+    // A dropped connection can't be produced on cue against the real backend; route.abort() fails the request
+    // at the network level, the branch a declined card (402) never reaches
+    await page.route('**/api/orders', (route) => route.abort('connectionfailed'))
 
     await checkoutPage.pay(TEST_CARDS.approved)
 
-    await expect(checkoutPage.error).toHaveText('Payment declined. Please use a different card.')
-    await expect(page.locator('body')).not.toContainText('processor_unavailable')
+    await expect(checkoutPage.error).toHaveText('We could not reach the shop. Check your connection and try again.')
+    // Nothing was lost: still on checkout, and the button works again for a retry
+    await expect(page).toHaveURL('/checkout')
+    await expect(checkoutPage.placeOrderButton).toBeEnabled()
+  })
+
+  test('the UI copes with a server outage (mocked 503)', async ({ page, checkoutPage }) => {
+    // A 5xx carries no field errors: the user must not get an empty "Please fix the following:" list
+    await page.route('**/api/orders', (route) => route.fulfill({ status: 503, json: { code: 'service_unavailable' } }))
+
+    await checkoutPage.pay(TEST_CARDS.approved)
+
+    await expect(checkoutPage.error).toHaveText('Something went wrong on our side. Please try again in a moment.')
+    await expect(page.locator('body')).not.toContainText('503')
+    await expect(page).toHaveURL('/checkout')
+    await expect(checkoutPage.placeOrderButton).toBeEnabled()
   })
 })
