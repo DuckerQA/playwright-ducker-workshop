@@ -38,7 +38,7 @@ jobs:
     name: E2E (chromium + @cross on firefox/webkit)
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host --init
     env:
       HOME: /root
@@ -65,7 +65,7 @@ jobs:
     name: Fault injection and labs
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host --init
     env:
       HOME: /root
