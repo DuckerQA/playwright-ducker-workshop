@@ -10,6 +10,7 @@
     "shop": "node apps/ducker-shop/server.ts",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep-invert @demo",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
     "lint": "eslint .",

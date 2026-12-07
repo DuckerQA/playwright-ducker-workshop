@@ -30,7 +30,12 @@ test.describe('Home page Web Vitals', () => {
     // The late content has arrived: everything that could shift the layout has happened
     await expect(page.locator('#promo-bar')).toHaveText(/free rubber-duck sticker/)
 
-    const { cls } = await page.evaluate(() => window.__vitals)
+    // The text is in the DOM, but its layout-shift entry is only reported after the next rendered frame.
+    // Two animation frames: the first renders the shift, by the second the observer has delivered it.
+    const { cls } = await page.evaluate(async () => {
+      for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame)
+      return window.__vitals
+    })
     expect(cls).toBeLessThan(BUDGET.cls)
   })
 })

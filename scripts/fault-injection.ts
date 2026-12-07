@@ -9,13 +9,54 @@
 //   npm run fault-injection                 all bugs
 //   npm run fault-injection -- overlay      selected bugs
 //   FI_CONCURRENCY=2 npm run fault-injection
+//   npm run fault-injection -- --changed-since origin/main
+//                                           bugs whose caughtBy spec changed since the merge base (PRs); all bugs
+//                                           when a change can affect every spec (src/, the app, setup, config, ...)
 
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import { BUGS, type BugId } from '../apps/ducker-shop/bugs.ts'
 import { runPlaywright } from './lib/run-playwright.ts'
 
-const requested = (process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BUGS)) as BugId[]
+// A change in one of these can change what any spec catches, so it re-checks every bug
+const AFFECTS_ALL = [
+  /^src\//,
+  /^apps\//, // bugs.ts and the code the bugs are injected into
+  /^tests\/(?!.+\.spec\.ts$)/, // setup, test data, baselines: anything in tests/ that is not a spec
+  /^scripts\/(fault-injection\.ts|lib\/)/,
+  /^(playwright\.config\.ts|tsconfig\.json|package(-lock)?\.json|\.env\.example)$/, // CI runs on .env.example
+  /^\.github\/workflows\//,
+]
+
+function changedSince(ref: string): BugId[] {
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).split('\n').filter(Boolean)
+  const base = git('merge-base', ref, 'HEAD')[0]!
+  // Against the working tree, plus untracked files: the same as the PR diff on CI, and includes local edits
+  const changed = [...git('diff', '--name-only', base), ...git('ls-files', '--others', '--exclude-standard')]
+  const all = Object.keys(BUGS) as BugId[]
+  const shared = changed.find((f) => AFFECTS_ALL.some((re) => re.test(f)))
+  if (shared) {
+    console.log(`Changed since ${ref}: ${shared} can affect every spec, so all ${all.length} bugs run`)
+    return all
+  }
+  const picked = all.filter((id) => changed.includes(BUGS[id].caughtBy))
+  console.log(`Changed since ${ref}: ${picked.length} bug(s) with a changed caughtBy spec: ${picked.join(', ') || '-'}`)
+  return picked
+}
+
+const args = process.argv.slice(2)
+const sinceAt = args.indexOf('--changed-since')
+const since = sinceAt >= 0 ? args.splice(sinceAt, 2)[1] : undefined
+if (sinceAt >= 0 && (!since || args.length)) {
+  console.error('Usage: --changed-since <ref> takes a git ref and no bug names')
+  process.exit(2)
+}
+const requested = (since ? changedSince(since) : args.length ? args : Object.keys(BUGS)) as BugId[]
+if (!requested.length) {
+  console.log('No seeded bug to check: nothing to do')
+  process.exit(0)
+}
 // Bugs whose spec only runs on one OS (visual baselines are Linux-only) are skipped elsewhere and reported as such
 const platformOf = (id: BugId): string | undefined => {
   const bug = BUGS[id]

@@ -148,7 +148,7 @@ Five exercises in [`labs/`](labs): a test that passes and still misses a bug. Fi
 - `test` and `expect` come from `@fixtures`. Page objects are injected as fixtures.
 - Assert business outcomes: "the order is in the account", not "a toast appeared".
 - Lint blocks `test.skip` / `test.fixme` / `.only`, `waitForTimeout`, `networkidle`, `force: true`, page-level actions, missing `await`. `npm run lint:selftest` proves it still does.
-- Tags: `@smoke`, `@cross` (also runs on Firefox and WebKit), `@a11y`, `@api`. Run with `--grep @api`.
+- Tags: `@smoke`, `@cross` (also runs on Firefox and WebKit), `@a11y`, `@api`, `@demo` (shows a Playwright feature, guards nothing the rest doesn't). Run with `--grep @api`; `npm run test:regression` leaves out `@demo`.
 - CI: retries 2, `failOnFlakyTests`, traces on first retry, report uploaded as an artifact.
 
 ## Working with AI agents (Claude Code)

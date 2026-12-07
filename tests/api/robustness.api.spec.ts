@@ -1,5 +1,6 @@
 import { test, expect } from '@fixtures'
 import { buildOrder } from '@factories/order'
+import { ApiError } from '@api/schemas'
 
 // Real bugs found in the shop itself (not seeded ones). Each test here failed before its fix.
 test.describe('API robustness', { tag: '@api' }, () => {
@@ -30,9 +31,20 @@ test.describe('API robustness', { tag: '@api' }, () => {
     await expect(await request.get('/api/cart', { headers })).toBeOK()
   })
 
-  test('the cart and checkout agree on the quantity limit', async ({ request }) => {
+  test('the cart and checkout agree on the quantity limit', async ({ request, newCustomerApi }) => {
     expect((await request.post('/api/cart', { data: { productId: 'debug', quantity: 99 } })).status()).toBe(201)
     expect((await request.post('/api/cart', { data: { productId: 'debug', quantity: 100 } })).status()).toBe(400)
+
+    // Same boundary on the checkout side: a cart of 99 must also be orderable, 100 must not
+    const { api } = await newCustomerApi()
+    const order = (quantity: number) =>
+      api.request.post('/api/orders', { data: buildOrder({ items: [{ productId: 'debug', quantity }] }) })
+    expect((await order(99)).status()).toBe(201)
+    const rejected = await order(100)
+    expect(rejected.status()).toBe(400)
+    const body: unknown = await rejected.json()
+    expect(body).toMatchSchema(ApiError)
+    expect(body).toMatchObject({ details: [expect.objectContaining({ field: 'items[0].quantity' })] })
   })
 
   test('a card number typed with spaces is accepted', async ({ newCustomerApi }) => {

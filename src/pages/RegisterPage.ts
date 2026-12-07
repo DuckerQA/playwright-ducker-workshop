@@ -23,6 +23,11 @@ export class RegisterPage {
     this.errors = page.getByRole('alert')
   }
 
+  // The message printed inside the field's own group (label, input, message), not the summary at the top
+  fieldMessage(field: Locator) {
+    return this.page.locator('.field').filter({ has: field }).getByRole('paragraph')
+  }
+
   async goto() {
     await this.page.goto('/register')
   }

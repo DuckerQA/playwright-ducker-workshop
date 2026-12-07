@@ -8,6 +8,7 @@ export class ProductCard {
   readonly image: Locator
   readonly addToCartButton: Locator
   readonly quickViewButton: Locator
+  readonly focusWithin: Locator
 
   constructor(root: Locator, strings: Strings = stringsFor()) {
     this.root = root
@@ -16,6 +17,8 @@ export class ProductCard {
     this.image = root.getByRole('img')
     this.addToCartButton = root.getByRole('button', { name: strings.addToCart })
     this.quickViewButton = root.getByRole('button', { name: /^Quick view/ })
+    // Matches the card itself while it or anything inside it has focus: count 0 = focus is outside the card
+    this.focusWithin = root.locator(':scope:focus-within')
   }
 
   async addToCart() {

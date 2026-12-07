@@ -71,9 +71,22 @@ jobs:
       HOME: /root
     steps:
       - uses: actions/checkout@v7
+        with:
+          # PRs diff against the base branch: needs the history back to the merge base
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
       - run: npm ci
       - run: cp .env.example .env
-      - run: npm run fault-injection
+      # A spec must still catch its seeded bug. PRs check the bugs whose caughtBy spec changed (all of them when
+      # src/, the app, setup or config changed); main and the schedule check every bug and feed /quality.
+      - name: Fault injection (bugs whose spec changed in this PR)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          # The checkout belongs to another user than the container's root: let git read it
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          npm run fault-injection -- --changed-since "origin/${{ github.base_ref }}"
+      - name: Fault injection (all bugs)
+        if: ${{ github.event_name != 'pull_request' }}
+        run: npm run fault-injection
         env:
           FI_REPORT: fault-injection.json
       # Every lab exercise must miss its bug and every solution must catch it

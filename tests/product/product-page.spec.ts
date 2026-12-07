@@ -34,11 +34,15 @@ test.describe('Product page', () => {
   test('the card link is one Tab stop, and the whole card shows the focus', async ({ page, homePage }) => {
     await homePage.goto()
     const card = homePage.product('Classic Duck')
-    await card.root.getByRole('link', { name: 'Classic Duck' }).focus()
+    const link = card.root.getByRole('link', { name: 'Classic Duck' })
+    await link.focus()
+    // One step back must leave the card: a second stop before the link (a focusable card, a focusable
+    // image) would keep focus inside it. Shift+Tab then Tab alone always comes back, so it proves nothing.
     await page.keyboard.press('Shift+Tab')
+    await expect(card.focusWithin).toHaveCount(0)
     await page.keyboard.press('Tab')
 
-    await expect(card.root.getByRole('link', { name: 'Classic Duck' })).toBeFocused()
+    await expect(link).toBeFocused()
     await expect(card.root).toHaveCSS('outline-style', 'solid')
   })
 
