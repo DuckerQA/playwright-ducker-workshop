@@ -1,8 +1,18 @@
 # Playwright Ducker Workshop
 
+[![CI](https://github.com/DuckerQA/playwright-ducker-workshop/actions/workflows/ci.yml/badge.svg)](https://github.com/DuckerQA/playwright-ducker-workshop/actions/workflows/ci.yml)
+
 Companion repo for the [DuckerQA blog](https://ducker-website.vercel.app/blog). A Playwright + TypeScript test framework, and **Ducker Shop**, a small demo shop with 60 bugs you can switch on.
 
 The idea: every test here has to prove that it can fail. Each seeded bug names the spec that should catch it, and CI turns the bugs on one at a time to check that those specs go red.
+
+**At a glance**
+
+- **60 seeded bugs, each with one owner spec.** Fault injection proves every one of them turns its spec red, on every push to `main` and every 3 days.
+- **API, UI, network, accessibility, visual, clock, offline and no-JS/no-CSS tests**, Chromium plus a cross-browser set on Firefox and WebKit.
+- **Zero tolerance for flakiness:** `failOnFlakyTests` in CI, and lint bans `waitForTimeout`, `networkidle`, `force: true` and skipped tests (with a self-test proving the lint still catches them).
+- **Five labs:** weak tests taken from this repo's history, for you to fix until they catch their bug.
+- Why it is built this way: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Quick start
 
