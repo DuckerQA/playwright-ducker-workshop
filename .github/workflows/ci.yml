@@ -106,6 +106,10 @@ jobs:
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
+    # On a PR, gitleaks-action lists the PR's commits through the API: the default token can't read pull requests
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
