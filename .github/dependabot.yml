@@ -21,3 +21,7 @@ updates:
       # and the visual baselines are regenerated in that image
       - dependency-name: '@playwright/test'
       - dependency-name: 'playwright*'
+      # TypeScript 7: npm ci fails, typescript-eslint's peer range doesn't include it yet (checked Dec 2026).
+      # Minor and patch updates still come in; the major upgrade is done by hand when the tooling supports it
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']

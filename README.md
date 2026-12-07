@@ -185,4 +185,4 @@ docker compose run --rm tests npx playwright test --project=visual --update-snap
 
 Review new baselines before committing them: a baseline that captured a bug makes the bug the expected result.
 
-The image tag (`mcr.microsoft.com/playwright:v1.65.0-noble`) must match the exact `@playwright/test` version in `package.json`.
+The image tag (`mcr.microsoft.com/playwright:v1.65.2-noble`) must match the exact `@playwright/test` version in `package.json`.
