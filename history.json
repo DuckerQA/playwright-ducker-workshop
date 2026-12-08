@@ -286,5 +286,29 @@
       "passed": 5,
       "total": 5
     }
+  },
+  {
+    "generatedAt": "2026-12-08T07:25:17.404Z",
+    "commit": "3e6d738",
+    "trigger": "push",
+    "runUrl": "https://github.com/DuckerQA/playwright-ducker-workshop/actions/runs/48008062211",
+    "playwright": "1.65.2",
+    "tests": {
+      "total": 238,
+      "passed": 238,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "durationMs": 94564
+    },
+    "faultInjection": {
+      "caught": 60,
+      "total": 60,
+      "survived": []
+    },
+    "labs": {
+      "passed": 5,
+      "total": 5
+    }
   }
 ]
