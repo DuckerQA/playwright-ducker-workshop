@@ -35,6 +35,7 @@ const AREAS: Record<string, string> = {
   performance: 'Performance',
   product: 'Product page',
   progressive: 'Progressive enhancement',
+  responsive: 'Responsive layout',
   smoke: 'Smoke',
   storage: 'Browser storage',
   visual: 'Visual regression',

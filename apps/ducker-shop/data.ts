@@ -42,7 +42,7 @@ export const products: Product[] = [
 export const newArrivals = new Set(['flaky', 'hotfix'])
 
 // Products with a photo (public/img/<id>.webp); the rest are drawn as SVG
-const photos = new Set(['debug', 'pirate', 'flaky', 'hotfix'])
+const photos = new Set(['classic', 'debug', 'pirate', 'astronaut', 'flaky', 'hotfix'])
 export const imageFile = (id: string) => (photos.has(id) ? `${id}.webp` : `${id}.svg`)
 
 // Demo accounts. The passwords are public on purpose: tests read them from .env (see .env.example)

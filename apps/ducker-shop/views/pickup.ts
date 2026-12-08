@@ -37,6 +37,21 @@ export function pickupPage(ctx: ViewContext, result?: PickupResult) {
       </form>
     </div>
     <div class="pickup-layout">
+      <svg class="map-filters" aria-hidden="true" focusable="false" width="0" height="0">
+        <!-- Pond duotone for the OSM tiles: land and roads in paper and ink, water (bluer than it is red) in our water -->
+        <filter id="pond-duotone" color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0" result="gray"/>
+          <feComponentTransfer in="gray" result="land">
+            <feFuncR type="table" tableValues="0.09 0.62 0.88 0.99"/>
+            <feFuncG type="table" tableValues="0.08 0.58 0.85 0.97"/>
+            <feFuncB type="table" tableValues="0.06 0.5 0.78 0.91"/>
+          </feComponentTransfer>
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 0 8 0 -0.6" result="water-mask"/>
+          <feFlood flood-color="#bfe1f4"/>
+          <feComposite in2="water-mask" operator="in" result="water"/>
+          <feMerge><feMergeNode in="land"/><feMergeNode in="water"/></feMerge>
+        </filter>
+      </svg>
       <div id="pickup-map" class="pickup-map" role="region" aria-label="Map of pickup points" hidden></div>
       <section id="pickup-details" class="pickup-details" aria-label="Selected pickup point" hidden>
         <h2 id="pickup-details-title"></h2>

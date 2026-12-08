@@ -256,6 +256,16 @@ main {
   margin: 0;
 }
 
+.nav-menu {
+  display: contents;
+}
+
+/* Mobile-only controls: the toggle (added by nav.js) and a cart link that stays visible when the menu is closed */
+.nav-toggle,
+.site-header nav .cart-shortcut {
+  display: none;
+}
+
 .badge {
   display: inline-block;
   min-width: 1.6em;
@@ -745,6 +755,17 @@ select {
   color: var(--ink);
 }
 
+/* Our own chevron: the native one sits cramped against the border */
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2317150f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 0.85rem center / 0.75rem auto;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 input:hover,
 select:hover {
   border-color: var(--ink);
@@ -1027,6 +1048,113 @@ main > section {
   .logo-name::after {
     display: none;
   }
+
+  .header-inner {
+    position: relative;
+  }
+
+  .header-inner:has(nav[data-menu]),
+  .site-header nav[data-menu] {
+    flex-wrap: nowrap;
+  }
+
+  .logo-name,
+  .site-header nav .cart-shortcut {
+    white-space: nowrap;
+  }
+
+  .header-inner:has(nav[data-menu]) {
+    gap: 0.5rem;
+  }
+
+  .header-inner:has(nav[data-menu]) .logo-mark {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .header-inner:has(nav[data-menu]) .logo-name {
+    font-size: 1.15rem;
+  }
+
+  /* Only with JS: nav.js sets data-menu, otherwise the links just wrap */
+  .site-header nav[data-menu] .cart-shortcut {
+    display: inline-block;
+  }
+
+  .site-header nav[data-menu] .cart-link {
+    display: none;
+  }
+
+  .site-header nav[data-menu] .nav-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* Three bars that turn into an X when open */
+  .nav-toggle::before,
+  .nav-toggle::after {
+    content: '';
+    position: absolute;
+    width: 1.1rem;
+    height: 2px;
+    background: currentcolor;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-toggle::before {
+    box-shadow:
+      0 -6px 0 currentcolor,
+      0 6px 0 currentcolor;
+  }
+
+  .nav-toggle[aria-expanded='true']::before {
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true']::after {
+    transform: rotate(-45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] {
+    background: var(--duck-soft);
+  }
+
+  .site-header nav[data-menu='closed'] .nav-menu {
+    display: none;
+  }
+
+  .site-header nav[data-menu='open'] .nav-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem max(16px, 2vw) 1rem;
+    border-bottom: 2px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 6px 0 rgb(23 21 15 / 0.12);
+  }
+
+  .site-header nav[data-menu='open'] .nav-menu > a,
+  .site-header nav[data-menu='open'] .nav-menu button.link {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius);
+    font-size: 1.05rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1238,11 +1366,34 @@ main > section {
   box-shadow: var(--shadow-lg);
 }
 
+.product-aside {
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--line);
+}
+
 .product-detail .product-media {
   aspect-ratio: 1;
   margin: 0;
-  border-right: 2px solid var(--line);
-  border-bottom: 0;
+  border-bottom: 2px solid var(--line);
+}
+
+/* Fills the space under the photo when the info column is taller */
+.product-perks {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
+  list-style: none;
+  font-weight: 600;
+}
+
+.product-perks li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
 }
 
 .product-detail .product-media img {
@@ -1363,9 +1514,25 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .product-detail .product-media {
-    border-right: 0;
-    border-bottom: 2px solid var(--line);
+  /* Photo, then the buying info, then the perks */
+  .product-aside {
+    display: contents;
+  }
+
+  .product-perks {
+    order: 1;
+    border-top: 2px solid var(--line);
+  }
+}
+
+/* Narrow phones: the logo mark alone, the name stays for screen readers */
+@media (max-width: 340px) {
+  .header-inner:has(nav[data-menu]) .logo-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1487,7 +1654,174 @@ textarea:focus-visible {
 /* The map sits on top of Leaflet's own stacking contexts: keep it under the sticky header */
 .pickup-map.leaflet-container {
   z-index: 0;
+  background: var(--bg);
   font: inherit;
+}
+
+/* The pond look: duotone tiles (filter in views/pickup.ts) and a compass in the corner */
+.map-filters {
+  position: absolute;
+}
+
+.pickup-map .leaflet-tile {
+  filter: url('#pond-duotone');
+}
+
+.pickup-map::after {
+  content: '';
+  position: absolute;
+  /* Above Leaflet's map pane (400), under its controls (800) */
+  z-index: 401;
+  right: 0.75rem;
+  pointer-events: none;
+  bottom: 1.9rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='30' fill='%23fffdf6' stroke='%2317150f' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='40' r='24' fill='none' stroke='%2317150f' stroke-width='1' stroke-dasharray='2 3'/%3E%3Cpath d='M40 12 46 40 40 68 34 40z' fill='%2317150f'/%3E%3Cpath d='M40 12 46 40H34z' fill='%23ffc83d' stroke='%2317150f' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M12 40 40 35 68 40 40 45z' fill='%2317150f' opacity='.35'/%3E%3Ctext x='40' y='9' font-family='monospace' font-size='9' font-weight='700' text-anchor='middle' fill='%2317150f'%3EN%3C/text%3E%3C/svg%3E")
+    no-repeat center / contain;
+}
+
+/* Pins: a duck from the shop on a buoy, bobbing in rings of ripples */
+.pickup-map .duck-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.pickup-map .duck-pin::before,
+.pickup-map .duck-pin::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 2.8s ease-out infinite;
+}
+
+.pickup-map .duck-pin::after {
+  animation-delay: 1.4s;
+}
+
+.duck-buoy {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 2px 3px 0 var(--ink);
+  animation: bob 2.8s ease-in-out infinite;
+  transition:
+    background 0.15s ease,
+    scale 0.15s ease;
+}
+
+.duck-buoy img {
+  width: 2rem;
+  height: 2rem;
+}
+
+.pickup-map .duck-pin:hover .duck-buoy,
+.pickup-map .duck-pin:focus-visible .duck-buoy {
+  scale: 1.15;
+  background: var(--duck-soft);
+}
+
+.pickup-map .duck-pin.is-selected {
+  z-index: 1000 !important;
+}
+
+.pickup-map .duck-pin.is-selected .duck-buoy {
+  scale: 1.25;
+  background: var(--duck);
+}
+
+.pickup-map .duck-pin:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -4deg;
+  }
+  50% {
+    translate: 0 -3px;
+    rotate: 4deg;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.45;
+    scale: 0.8;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duck-buoy,
+  .pickup-map .duck-pin::before,
+  .pickup-map .duck-pin::after {
+    animation: none;
+  }
+}
+
+/* Point names on hover and focus, in the shop's sticker style */
+.leaflet-tooltip.duck-tooltip {
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--duck);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.leaflet-tooltip-top.duck-tooltip::before {
+  border-top-color: var(--ink);
+}
+
+.pickup-map .leaflet-bar {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.pickup-map .leaflet-bar a {
+  width: 2.1rem;
+  height: 2.1rem;
+  line-height: 2.1rem;
+  border-bottom-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.pickup-map .leaflet-bar a:hover {
+  background: var(--duck-soft);
+}
+
+.pickup-map .leaflet-control-attribution {
+  padding: 0.1rem 0.5rem;
+  border-top-left-radius: 6px;
+  background: rgb(255 253 246 / 0.9);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+
+.pickup-map .leaflet-control-attribution a {
+  color: var(--ink);
 }
 
 .pickup-details {
