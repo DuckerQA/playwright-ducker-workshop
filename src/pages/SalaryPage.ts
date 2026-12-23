@@ -13,6 +13,11 @@ export class SalaryPage {
     this.currency = page.getByTestId('currency')
   }
 
+  // Not async: returns a Locator, so expect() can retry on it. The test decides which currency to expect.
+  getSalaryByCurrency(currency: string): Locator {
+    return this.page.getByTestId(`salary-${currency.toLowerCase()}`)
+  }
+
   async goto(country: string, role: string) {
     await this.page.goto(`/careers/salary/${country}/${role}`)
   }

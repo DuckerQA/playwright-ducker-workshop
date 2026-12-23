@@ -19,6 +19,8 @@ import { productPages } from './routes/products.ts'
 import { careersPages } from './routes/careers.ts'
 import { dealsPages } from './routes/deals.ts'
 import { registerPages } from './routes/register.ts'
+import { litePages } from './routes/lite.ts'
+import { profilePages } from './routes/profile.ts'
 import { attachStockSocket } from './ws.ts'
 import { messagePage } from './views/layout.ts'
 
@@ -53,6 +55,8 @@ app.use(pickupPages)
 app.use(dealsPages)
 app.use(careersPages)
 app.use(registerPages)
+app.use(litePages)
+app.use(profilePages)
 
 app.use((req: Request, res: Response) => {
   res.status(404).send(messagePage(view(req), 'Page not found', 'This page does not exist.'))

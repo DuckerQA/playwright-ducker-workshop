@@ -36,7 +36,8 @@ exportsApi.get('/exports/:id/file', requireApi(), (req, res) => {
     res.status(404).json({ error: 'Export not found' })
     return
   }
-  if (exportStatus(job).status !== 'completed') {
+  // Seeded bug: the file is served while the job is still running (an empty or partial export)
+  if (exportStatus(job).status !== 'completed' && !bugs.has('export-file-early')) {
     res.status(409).json({ error: 'Export not ready' })
     return
   }

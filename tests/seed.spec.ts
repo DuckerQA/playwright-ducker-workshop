@@ -4,5 +4,5 @@ import { test, expect } from '@fixtures'
 // Generated tests start from here, so they get the same fixtures as hand-written ones.
 test('seed', async ({ homePage }) => {
   await homePage.goto()
-  await expect(homePage.heading).toBeVisible()
+  await expect(homePage.heading).toHaveText('Rubber ducks for testers')
 })

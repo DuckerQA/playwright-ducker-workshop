@@ -23,6 +23,13 @@ test.describe('Without JavaScript', () => {
     await expect(orderPage.total).toHaveText('$14.98')
   })
 
+  test('the main menu works: its links are plain links', async ({ page, homePage }) => {
+    await homePage.goto()
+    await homePage.header.dealsLink.click()
+
+    await expect(page).toHaveURL('/deals')
+  })
+
   test('JS-only controls are not shown at all (no dead buttons)', async ({ homePage }) => {
     await homePage.goto()
     await expect(homePage.product('Classic Duck').quickViewButton).toBeHidden()

@@ -1,5 +1,6 @@
 import { clientBugs } from '../bugs.ts'
 import { mapTiles, pickupPoints } from '../data.ts'
+import { translateText } from '../i18n.ts'
 import { esc, layout, type ViewContext } from './layout.ts'
 
 export interface PickupResult {
@@ -16,6 +17,9 @@ export const pickupList = (points: PickupResult['points']) =>
     .join('')
 
 export function pickupPage(ctx: ViewContext, result?: PickupResult) {
+  const { tr } = ctx
+  // City names come from data.ts in English; the point names and addresses are not translated
+  const city = (name: string) => esc(translateText(ctx.lang, name))
   const config = JSON.stringify({
     ...clientBugs([...ctx.bugs].filter((b) => b.startsWith('geo-') || b.startsWith('map-'))),
     tiles: mapTiles,
@@ -23,17 +27,17 @@ export function pickupPage(ctx: ViewContext, result?: PickupResult) {
   })
   return layout(
     ctx,
-    'Pickup points',
-    `    <h1>Find a pickup point</h1>
-    <p class="lede">Collect your ducks in person. We sort the pickup points by distance from you.</p>
+    tr('Pickup points'),
+    `    <h1>${tr('Find a pickup point')}</h1>
+    <p class="lede">${tr('Collect your ducks in person. We sort the pickup points by distance from you.')}</p>
     <div class="pickup-tools">
-      <button type="button" id="locate" hidden>Use my location</button>
+      <button type="button" id="locate" hidden>${tr('Use my location')}</button>
       <form method="get" action="/pickup" class="inline-form">
-        <label for="city">Or pick a city</label>
+        <label for="city">${tr('Or pick a city')}</label>
         <select id="city" name="city">
-          ${pickupPoints.map((p) => `<option value="${p.id}"${result?.from === p.city ? ' selected' : ''}>${esc(p.city)}</option>`).join('')}
+          ${pickupPoints.map((p) => `<option value="${p.id}"${result?.from === p.city ? ' selected' : ''}>${city(p.city)}</option>`).join('')}
         </select>
-        <button type="submit" class="secondary">Show nearest</button>
+        <button type="submit" class="secondary">${tr('Show nearest')}</button>
       </form>
     </div>
     <div class="pickup-layout">
@@ -52,15 +56,16 @@ export function pickupPage(ctx: ViewContext, result?: PickupResult) {
           <feMerge><feMergeNode in="land"/><feMergeNode in="water"/></feMerge>
         </filter>
       </svg>
-      <div id="pickup-map" class="pickup-map" role="region" aria-label="Map of pickup points" hidden></div>
-      <section id="pickup-details" class="pickup-details" aria-label="Selected pickup point" hidden>
+      <div id="pickup-map" class="pickup-map" role="region" aria-label="${tr('Map of pickup points')}" hidden></div>
+      <section id="pickup-details" class="pickup-details" aria-label="${tr('Selected pickup point')}" hidden>
         <h2 id="pickup-details-title"></h2>
         <p id="pickup-details-address"></p>
         <p id="pickup-details-hours"></p>
       </section>
     </div>
-    <p role="status" id="pickup-status" class="status">${result ? `Nearest to ${esc(result.from)}` : ''}</p>
-    <ol id="pickup-list" class="pickup-list" aria-label="Pickup points">${result ? pickupList(result.points) : ''}</ol>
+    <p role="status" id="pickup-status" class="status">${result ? tr('Nearest to {city}', { city: city(result.from) }) : ''}</p>
+    <p id="delivery-estimate" data-testid="delivery-estimate" hidden></p>
+    <ol id="pickup-list" class="pickup-list" aria-label="${tr('Pickup points')}">${result ? pickupList(result.points) : ''}</ol>
     <script id="pickup-config" type="application/json">${config}</script>`,
     `<script src="/vendor/leaflet/leaflet.js" defer></script>
   <script src="/pickup.js" defer></script>`,

@@ -21,4 +21,23 @@ test.describe('Image alternatives (WCAG 1.1.1)', { tag: '@a11y' }, () => {
       await expect(homePage.product(name).image).toHaveAccessibleName(name)
     }
   })
+
+  // Images rendered late by JavaScript (deals come from the API) are exactly the ones a page-load audit misses
+  test('every image has an alt or is marked decorative, including late ones', async ({ page, dealsPage }) => {
+    await dealsPage.goto()
+    // Wait for the content being audited: the deal cards with their photos
+    await expect(dealsPage.status).toHaveText('4 deals')
+
+    // No alt and no other accessible name, and not marked decorative
+    const unnamedImages = page.locator(
+      'img:not([alt]):not([aria-label]):not([aria-labelledby]):not([title])' +
+        ':not([aria-hidden="true"]):not([role="presentation"]):not([role="none"])',
+    )
+    // Retries, and on failure the diff lists the src of every offender
+    await expect
+      .poll(() => unnamedImages.evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).src)), {
+        message: 'Images with no alt (or other accessible name)',
+      })
+      .toEqual([])
+  })
 })

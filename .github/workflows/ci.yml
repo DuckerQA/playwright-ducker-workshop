@@ -47,7 +47,11 @@ jobs:
       - run: npm ci
       # Demo credentials are public. For a real environment use repository secrets instead.
       - run: cp .env.example .env
-      - run: npx playwright test
+      # A missing baseline must fail without being written: CI never creates or approves screenshots
+      - run: npx playwright test --update-snapshots=none
+      # The report holds retry traces (session cookies) and step titles like `Fill "<password>"` from UI logins.
+      # Acceptable here: public demo accounts from .env.example and a shop that only lives for this job. With real
+      # accounts, log in through the API (its step shows only the URL) or don't upload the report.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

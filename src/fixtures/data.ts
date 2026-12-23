@@ -1,6 +1,7 @@
-import { mergeTests } from '@playwright/test'
+import { mergeTests, type Page } from '@playwright/test'
 import { ShopApi } from '@api/ShopApi'
 import type { User } from '@api/schemas'
+import { AccountPage } from '@pages/AccountPage'
 import { buildUser, type NewUser } from '../factories/user'
 import { test as apiTest } from './api'
 
@@ -26,10 +27,12 @@ interface DataFixtures {
   trackRegisteredUser: (email: string) => void
   // A brand-new customer, logged in on `page`. Nothing shared with other tests, so counts are exact.
   customer: { user: CreatedUser; api: ShopApi }
-  // Same, on the Premium plan
-  premiumCustomer: { user: CreatedUser; api: ShopApi }
   // A brand-new customer with their own API context, for API-only tests
   newCustomerApi: (overrides?: Partial<NewUser>) => Promise<{ user: CreatedUser; api: ShopApi }>
+  // A page in its own context, logged in as a brand-new Premium customer: no login steps in the test
+  premiumPage: Page
+  // The account page (with the exports panel) on premiumPage, already open
+  premiumAccountPage: AccountPage
 }
 
 export const test = mergeTests(apiTest).extend<DataFixtures>({
@@ -64,11 +67,24 @@ export const test = mergeTests(apiTest).extend<DataFixtures>({
     await use({ user, api })
   },
 
-  premiumCustomer: async ({ createUser, page }, use) => {
+  // A fresh Premium account per test: one test that holds an export or changes the plan can't trip the next
+  premiumPage: async ({ browser, createUser }, use) => {
     const user = await createUser({ plan: 'premium' })
-    const api = new ShopApi(page.request)
-    await api.login(user.email, user.password)
-    await use({ user, api })
+    const context = await browser.newContext()
+    // finally: the context closes even if the login or newPage() throws
+    try {
+      // context.request shares the cookie jar with the context's pages: after this, the page is logged in
+      await new ShopApi(context.request).login(user.email, user.password)
+      await use(await context.newPage())
+    } finally {
+      await context.close()
+    }
+  },
+
+  premiumAccountPage: async ({ premiumPage }, use) => {
+    const accountPage = new AccountPage(premiumPage)
+    await accountPage.goto()
+    await use(accountPage)
   },
 
   newCustomerApi: async ({ createUser, newApiContext }, use) => {

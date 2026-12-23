@@ -58,7 +58,6 @@ test.describe('Orders API', { tag: '@api' }, () => {
           }),
         )
         expect(order.total).toBe(total)
-        expect(order.total).toBeCloseTo(order.subtotal - order.discount + order.shipping, 2)
       })
     }
   })

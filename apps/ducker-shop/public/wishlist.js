@@ -40,14 +40,18 @@
     })
   }
 
-  // Wishlist page: the list
+  // Wishlist page: the list. Polish needs three forms (1 kaczka, 2 kaczki, 5 kaczek); "few" never happens in English
+  const countKey = (n) => {
+    const form = new Intl.PluralRules(document.documentElement.lang).select(n)
+    return form === 'one' ? '{n} saved duck' : form === 'few' ? '{n} saved ducks (few)' : '{n} saved ducks'
+  }
   const list = document.getElementById('wishlist-items')
   if (list) {
     void wishlist.all().then((items) => {
       document.getElementById('wishlist-fallback').hidden = true
       document.getElementById('wishlist-status').textContent = items.length
-        ? `${items.length} saved duck${items.length === 1 ? '' : 's'}`
-        : 'Your wishlist is empty'
+        ? tr(countKey(items.length), { n: items.length })
+        : tr('Your wishlist is empty')
       list.replaceChildren(
         ...items.map((item) => {
           const li = document.createElement('li')

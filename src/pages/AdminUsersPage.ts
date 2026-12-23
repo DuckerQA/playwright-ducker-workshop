@@ -30,7 +30,9 @@ export class AdminUsersPage {
 
   // Scope to the row first, then act inside it: no nth(), no loops over rows
   row(email: string) {
-    return this.rows.filter({ hasText: email })
+    // The exact email cell, not hasText: that is a case-insensitive substring, so "user@ducker.shop" would also
+    // match "power-user@ducker.shop" (or a second account with the same address in another case)
+    return this.rows.filter({ has: this.page.getByRole('cell', { name: email, exact: true }) })
   }
 
   // Rows by what the status badge says, matched whole: "Active" must not match "Inactive"

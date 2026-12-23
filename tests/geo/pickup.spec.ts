@@ -25,6 +25,33 @@ test.describe('Store finder (geolocation)', () => {
       await expect(pickupPage.points.first()).toContainText('Lisbon Float Point')
       await expect(pickupPage.points.last()).toContainText('New York Squeak Hub')
     })
+
+    test('a position that is unavailable (not denied) sends the shopper to the city picker', async ({
+      page,
+      pickupPage,
+    }) => {
+      // Permission granted, but no position: Chromium answers with POSITION_UNAVAILABLE (code 2)
+      await page.context().setGeolocation(null)
+      await pickupPage.goto()
+      await pickupPage.useMyLocation.click()
+
+      await expect(pickupPage.status).toHaveText('Location is not available. Pick your city instead.')
+      await expect(pickupPage.city).toBeFocused()
+    })
+  })
+
+  test('access granted after a denial is used on the next try', async ({ page, pickupPage }) => {
+    await pickupPage.goto()
+    await pickupPage.useMyLocation.click()
+    await expect(pickupPage.status).toHaveText('Location is not available. Pick your city instead.')
+
+    // The shopper changes their mind in the browser's site settings
+    await page.context().grantPermissions(['geolocation'])
+    await page.context().setGeolocation({ latitude: 52.2297, longitude: 21.0122 })
+    await pickupPage.useMyLocation.click()
+
+    await expect(pickupPage.status).toHaveText('Nearest to your location')
+    await expect(pickupPage.points.first()).toContainText('Warsaw Duck Pond')
   })
 
   test('without location access the shopper is sent to the city picker', async ({ pickupPage }) => {

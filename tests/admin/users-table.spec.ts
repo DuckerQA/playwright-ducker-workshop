@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { test, expect, authFile } from '@fixtures'
 
 test.use({ storageState: authFile('admin') })
@@ -29,8 +30,11 @@ test.describe('Admin users table', () => {
   })
 
   test('deletes exactly the selected user', async ({ adminUsersPage, createUser }) => {
-    const target = await createUser()
-    const bystander = await createUser()
+    // Both names start with the same unique word: that's what delete-same-name-prefix trips over. Unique per test,
+    // so with the bug on, the delete can't reach users that other workers created
+    const word = `Twin${randomUUID().slice(0, 8)}`
+    const target = await createUser({ name: `${word} Target` })
+    const bystander = await createUser({ name: `${word} Bystander` })
 
     await adminUsersPage.goto()
     await adminUsersPage.deleteUser(target.email)
@@ -49,6 +53,9 @@ test.describe('Admin users table', () => {
     await adminUsersPage.changeRole(user.email, 'editor')
 
     await expect(adminUsersPage.status).toHaveText(`Role updated for ${user.email}`)
+    await expect(adminUsersPage.roleCell(user.email)).toHaveUserRole('editor')
+    // Reload: the cell must come from the server, not from an optimistic update of the page
+    await adminUsersPage.goto()
     await expect(adminUsersPage.roleCell(user.email)).toHaveUserRole('editor')
   })
 })

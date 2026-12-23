@@ -51,6 +51,21 @@ export const BUGS = {
     article: 'mastering-locators',
     caughtBy: 'tests/i18n/locale.spec.ts',
   },
+  'es-status-untranslated': {
+    description: 'The Spanish shop confirms "added to cart" in English',
+    article: 'mastering-locators',
+    caughtBy: 'tests/i18n/locale.spec.ts',
+  },
+  'lang-cookie-ignored': {
+    description: 'The language switcher forgets the choice: the next page is back in English',
+    article: 'mastering-locators',
+    caughtBy: 'tests/i18n/switcher.spec.ts',
+  },
+  'pl-diacritics-stripped': {
+    description: 'The Polish hero title loses its diacritics ("testerow" instead of "testerów")',
+    article: 'mastering-locators',
+    caughtBy: 'tests/i18n/locale.spec.ts',
+  },
   // --- Accessibility ---
   contrast: {
     description: 'Prices use light grey text (about 1.7:1, WCAG 1.4.3 needs 4.5:1)',
@@ -74,7 +89,7 @@ export const BUGS = {
   },
   'login-no-error': {
     description: 'A wrong password reloads the form without any error message (WCAG 3.3.1)',
-    article: 'advanced-authentication',
+    article: 'folder-struture-automation-testing',
     caughtBy: 'tests/auth/login.spec.ts',
   },
   // --- API and security ---
@@ -82,6 +97,11 @@ export const BUGS = {
     description: 'GET /api/products returns prices as strings instead of numbers',
     article: 'law-of-assertions',
     caughtBy: 'tests/api/products.api.spec.ts',
+  },
+  'login-200-no-session': {
+    description: 'POST /api/auth/login answers 200 with the user, but never sets the session cookie',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/api/auth.api.spec.ts',
   },
   'session-survives-logout': {
     description: 'Logout clears the cookie but the server keeps the session valid',
@@ -95,12 +115,12 @@ export const BUGS = {
   },
   'role-escalation': {
     description: 'Any logged-in user can list all users through GET /api/users',
-    article: 'advanced-authentication',
+    article: 'securing-secrets-playwright',
     caughtBy: 'tests/api/users.api.spec.ts',
   },
   'editor-can-delete': {
     description: 'Editors have no Delete button, but the server lets them delete users (API and form route)',
-    article: 'advanced-authentication',
+    article: 'stop-writing-helpers',
     caughtBy: 'tests/auth/roles.spec.ts',
   },
   'validation-missing': {
@@ -136,6 +156,12 @@ export const BUGS = {
   // --- Mocking, flakiness, network and data ---
   'deals-no-retry': {
     description: 'The deals page gives up after one 5xx instead of retrying once',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'deals-retry-flash': {
+    description:
+      'The deals error shows while the automatic retry is in flight, then disappears when the retry succeeds',
     article: 'mocking-api-playwright',
     caughtBy: 'tests/mocking/error-states.spec.ts',
   },
@@ -205,6 +231,11 @@ export const BUGS = {
     article: 'tracking-keyboard-focus',
     caughtBy: 'tests/a11y/focus.spec.ts',
   },
+  'modal-tab-stuck': {
+    description: 'Tab does nothing in the open Quick view dialog: focus stays inside, on one button, forever',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
   'modal-no-focus-return': {
     description:
       'Closing the Quick view dialog drops focus to <body> instead of the button that opened it (WCAG 2.4.3)',
@@ -213,6 +244,12 @@ export const BUGS = {
   },
   'focus-outline-none': {
     description: 'Product buttons remove the focus outline (WCAG 2.4.7)',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'focus-outline-transparent': {
+    description:
+      'Product buttons keep a 3px solid focus outline, but transparent: style and width pass, nobody sees it',
     article: 'tracking-keyboard-focus',
     caughtBy: 'tests/a11y/focus.spec.ts',
   },
@@ -323,6 +360,288 @@ export const BUGS = {
     // Baselines are rendered on Linux (the CI image): the visual project only exists there
     project: 'visual',
     platform: 'linux',
+  },
+  // advanced-authentication examples
+  'token-dead-on-arrival': {
+    description: 'POST /api/auth/token issues tokens that are already expired (the lifetime is never added)',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/auth/token-storage.spec.ts',
+  },
+  'me-ignores-expiry': {
+    description:
+      'GET /api/auth/me answers 200 for an expired session, so a "verify session" check keeps a dead session',
+    article: 'advanced-authentication',
+    caughtBy: 'tests/auth/verify-session.spec.ts',
+  },
+  // securing-secrets-playwright examples
+  'expiry-no-notice': {
+    description: 'An expired session sends the shopper to the login page without saying why',
+    article: 'securing-secrets-playwright',
+    caughtBy: 'tests/auth/session-expiry.spec.ts',
+  },
+  // folder-struture-automation-testing examples
+  'delivery-estimate-stale': {
+    description: 'The checkout delivery estimate keeps saying "3-5 business days" after switching to Express',
+    article: 'folder-struture-automation-testing',
+    caughtBy: 'tests/checkout/delivery-estimate.spec.ts',
+  },
+  // modular-architecture examples
+  'pdf-export-not-pdf': {
+    description: 'The Premium PDF export downloads the CSV export renamed to .pdf',
+    article: 'modular-architecture',
+    caughtBy: 'tests/account/exports.spec.ts',
+  },
+  // stop-writing-helpers examples
+  'role-not-saved': {
+    description: 'Save role in the admin users table says "Role updated" but keeps the old role',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/admin/users-table.spec.ts',
+  },
+  'editor-sees-delete': {
+    description: 'Editors see Delete buttons in the users table (the server still refuses the request)',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/auth/roles.spec.ts',
+  },
+  'editor-locked-out': {
+    description: 'Editors get "Access denied" on the users list they are allowed to see',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/auth/roles.spec.ts',
+  },
+  'delete-same-name-prefix': {
+    description: 'Delete in the admin users table also removes every user whose name starts with the same word',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/admin/users-table.spec.ts',
+  },
+  'users-list-open': {
+    description: 'Any logged-in customer can open the admin users list',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/auth/roles.spec.ts',
+  },
+  'delete-missing-for-inactive': {
+    description: 'Inactive users have no Delete button in the admin users table',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/auth/roles.spec.ts',
+  },
+  'profile-email-is-name': {
+    description: "The profile form fills the Email field with the user's name",
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/account/profile.spec.ts',
+  },
+  'expired-card-generic': {
+    description: 'An expired card shows the generic "Payment declined" message instead of saying the card has expired',
+    article: 'stop-writing-helpers',
+    caughtBy: 'tests/checkout/payment-errors.spec.ts',
+  },
+  // data-driven-testing examples
+  'salary-bands-drops-last': {
+    description: 'The salary bands table on /careers drops the last band (off-by-one in the render loop)',
+    article: 'data-driven-testing',
+    caughtBy: 'tests/data-driven/salary-bands.spec.ts',
+  },
+  // cross-browser-playwright examples
+  'deals-no-loading-state': {
+    description: 'While deals load, the page says nothing: no "Loading deals…" message, it just looks empty',
+    article: 'cross-browser-playwright',
+    caughtBy: 'tests/mocking/fulfill.spec.ts',
+  },
+  'touch-hides-cart': {
+    description:
+      'A CSS rule for touch screens (pointer: coarse) hides the Cart link: phones lose it, a narrow desktop window never does',
+    article: 'cross-browser-playwright',
+    caughtBy: 'tests/responsive/mobile-menu.spec.ts',
+    // Only a real device preset (touch) matches pointer: coarse; a small viewport alone doesn't
+    project: 'mobile-chrome',
+  },
+  // 3d-view-tool examples
+  'loading-overlay-stuck': {
+    description: 'The "loading" veil over the deals never goes away after they load, so it swallows every click',
+    article: '3d-view-tool',
+    caughtBy: 'tests/debugging/overlays.spec.ts',
+  },
+  // color-and-contrast examples
+  'contrast-aa-only': {
+    description: 'Product card text is #6b6b6b: 5.2:1 passes AA (1.4.3) but misses AAA (1.4.6, 7:1)',
+    article: 'color-and-contrast',
+    caughtBy: 'tests/a11y/contrast.spec.ts',
+  },
+  // emulate-vision-deficiencies examples
+  'error-sr-only': {
+    description:
+      'Registration error messages are visually hidden (screen-reader only): sighted users see just a red border',
+    article: 'emulate-vision-deficiencies',
+    caughtBy: 'tests/a11y/use-of-color.spec.ts',
+  },
+  'link-color-only': {
+    description: 'Footer links lose their underline: in running text only a slight colour shift marks them (1.4.1)',
+    article: 'emulate-vision-deficiencies',
+    caughtBy: 'tests/a11y/use-of-color.spec.ts',
+  },
+  // visualizing-focus-order / tracking-keyboard-focus examples
+  'nav-focus-hidden': {
+    description: 'The header menu links show no focus outline: a keyboard user tabs through them blind (WCAG 2.4.7)',
+    article: 'tracking-keyboard-focus',
+    caughtBy: 'tests/a11y/focus.spec.ts',
+  },
+  'register-tabindex': {
+    description: 'tabindex="1" on the Password field: Tab skips it in the registration form (WCAG 2.4.3)',
+    article: 'visualizing-focus-order',
+    caughtBy: 'tests/a11y/focus-order.spec.ts',
+  },
+  // progressive-enhancement examples
+  'nav-requires-js': {
+    description: 'The main menu is hidden until JavaScript shows it: without JS there are no navigation links',
+    article: 'progressive-enhancement',
+    caughtBy: 'tests/progressive/no-js.spec.ts',
+  },
+  'register-placeholder-only': {
+    description: 'The "Full name" field has an empty label and only a placeholder (axe accepts the placeholder)',
+    article: 'progressive-enhancement',
+    caughtBy: 'tests/progressive/markup.spec.ts',
+  },
+  'promo-heading': {
+    description: 'The home page promo bar is an <h2>, so the page outline starts before the H1',
+    article: 'progressive-enhancement',
+    caughtBy: 'tests/progressive/markup.spec.ts',
+  },
+  // css-xray-debug examples
+  'hero-overflow': {
+    description: 'The home page hero has a fixed 1400px width from the design mock: the page scrolls sideways',
+    article: 'css-xray-debug',
+    caughtBy: 'tests/responsive/layout.spec.ts',
+  },
+  // document-design-mode examples
+  'cart-name-no-ellipsis': {
+    description: 'Long product names in the cart are cut off mid-letter instead of ending with an ellipsis',
+    article: 'document-design-mode',
+    caughtBy: 'tests/cart/long-content.spec.ts',
+  },
+  // visual-regression-playwright examples
+  'logo-squashed': {
+    description:
+      'The header logo is drawn 3px narrower than it is tall: no functional test can see it, screenshots can',
+    article: 'visual-regression-playwright',
+    caughtBy: 'tests/visual/elements.visual.spec.ts',
+    project: 'visual',
+    platform: 'linux',
+  },
+  // mocking-api-playwright examples
+  'bearer-ignored': {
+    description: 'The API ignores "Authorization: Bearer" session tokens: only the cookie logs an API client in',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/request-editing.spec.ts',
+  },
+  'deals-ignore-status': {
+    description: 'The deals page never checks the HTTP status: a 500 with a JSON body is rendered as deals',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/fulfill.spec.ts',
+  },
+  'deals-404-empty': {
+    description: 'A 404 from the deals API is shown as "No deals right now" instead of an error',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'graphql-error-leak': {
+    description: 'A GraphQL error shows its upstream message in the "Duck of the day" box',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/graphql.spec.ts',
+  },
+  'duck-of-day-price-raw': {
+    description: 'The "Duck of the day" price skips the money formatting: $99 instead of $99.00',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/graphql.spec.ts',
+  },
+  'deals-empty-count': {
+    description: 'An empty deals list says "0 deals" instead of "No deals right now"',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/fulfill.spec.ts',
+  },
+  'deals-page-size': {
+    description: 'The deals page has a hard-coded page size: the 5th deal and later are never shown',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/fulfill.spec.ts',
+  },
+  'deals-spinner-stuck': {
+    description: 'A network failure leaves "Loading deals…" on screen forever; only HTTP errors stop it',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'retry-button-dead': {
+    description: 'The "Try again" button on the deals error does nothing',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/error-states.spec.ts',
+  },
+  'deals-api-renamed': {
+    description:
+      'The deals API renames `was` to `previousPrice`: mocked UI tests stay green, the real page shows "Something went wrong"',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/api/deals.api.spec.ts',
+  },
+  'offline-shown-as-error': {
+    description: 'Going offline shows the generic "Something went wrong" error instead of the offline banner',
+    article: 'mocking-api-playwright',
+    caughtBy: 'tests/mocking/offline.spec.ts',
+  },
+  // flaky-tests-and-timeouts examples
+  'order-stays-pending': {
+    description: 'A paid order stays "pending": the confirmation page shows, but the order is never confirmed',
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/flaky/toast-vs-system-state.spec.ts',
+  },
+  'export-file-early': {
+    description: 'The export file downloads while the job is still running (an empty, partial export)',
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/flaky/toast-vs-system-state.spec.ts',
+  },
+  'export-stuck': {
+    description: 'Export jobs are never picked up: they stay "processing" forever',
+    article: 'flaky-tests-and-timeouts',
+    caughtBy: 'tests/flaky/poll-job.spec.ts',
+  },
+  // law-of-assertions examples
+  'checkout-sends-price': {
+    description: 'Checkout sends a unit price with every item: the client tells the server what to charge',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/checkout/payload-and-analytics.spec.ts',
+  },
+  'analytics-double-purchase': {
+    description: 'The order page sends the purchase analytics event twice, so revenue is counted double',
+    article: 'law-of-assertions',
+    caughtBy: 'tests/checkout/payload-and-analytics.spec.ts',
+  },
+  // missing-alt-text examples
+  'deal-photo-unnamed': {
+    description: 'Deal photos (rendered by JavaScript) have no alt at all: screen readers read out the file name',
+    article: 'missing-alt-text',
+    caughtBy: 'tests/a11y/images.spec.ts',
+  },
+  // mastering-locators examples
+  'product-photo-mismatch': {
+    description: "The product page shows the next product's photo under this product's alt text",
+    article: 'mastering-locators',
+    caughtBy: 'tests/product/product-page.spec.ts',
+  },
+  // ninja-debugging examples
+  'deals-double-load': {
+    description: 'The deals page requests /api/deals twice on every load',
+    article: 'ninja-debugging',
+    caughtBy: 'tests/debugging/network-log.spec.ts',
+  },
+  // simulating-geolocations examples
+  'geo-delivery-default': {
+    description: 'The store finder promises 2-3 day delivery wherever the shopper is, even in Tokyo',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/delivery.spec.ts',
+  },
+  'geo-unavailable-ignored': {
+    description:
+      'When the position is unavailable (not denied), the store finder says "Finding your location…" forever',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
+  },
+  'geo-denial-remembered': {
+    description: 'After one denial the store finder never asks again, even once location access is granted',
+    article: 'simulating-geolocations',
+    caughtBy: 'tests/geo/pickup.spec.ts',
   },
 } as const
 

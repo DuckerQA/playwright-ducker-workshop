@@ -3,11 +3,12 @@ import { isoDateFromToday } from '@utils/dates'
 import { TEST_CARDS } from '@factories/order'
 
 // The one journey that must never break: browse, add, pay, see the order in the account.
-// Tagged @cross, so it also runs in Firefox and WebKit: some bugs live in one engine only (webkit-date-format).
+// Tagged @cross and @mobile, so it also runs in Firefox, WebKit and on both phone presets: some bugs live in one
+// engine only (webkit-date-format), and a phone is where most customers pay.
 test.describe('Critical path', () => {
   test(
     'a customer buys a duck and finds the order in their account',
-    { tag: ['@smoke', '@cross'] },
+    { tag: ['@smoke', '@cross', '@mobile'] },
     async ({ customer: _customer, homePage, checkoutPage, orderPage, accountPage }) => {
       await homePage.goto()
       await homePage.product('Pirate Duck').addToCart()

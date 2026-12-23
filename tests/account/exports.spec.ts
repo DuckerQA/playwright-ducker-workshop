@@ -4,15 +4,16 @@ import { buildOrder } from '@factories/order'
 import { isoDateFromToday } from '@utils/dates'
 
 test.describe('Order exports', () => {
-  // The job takes up to ~2.5 s plus polling: allow for it explicitly instead of a global timeout bump
-  const ready = { timeout: 10_000 }
+  // The job takes up to ~2.5 s plus polling: a pre-configured expect for that one slow part,
+  // instead of bumping the timeout for every assertion in the suite
+  const slowExpect = expect.configure({ timeout: 10_000 })
 
   test('a customer downloads their orders as CSV', async ({ page, customer, accountPage }) => {
     const order = await customer.api.createOrder(buildOrder())
 
     await accountPage.goto()
     await accountPage.exports.request('CSV')
-    await expect(accountPage.exports.downloadLink('CSV')).toBeVisible(ready)
+    await slowExpect(accountPage.exports.downloadLink('CSV')).toBeVisible()
 
     const downloadEvent = page.waitForEvent('download')
     await accountPage.exports.downloadLink('CSV').click()
@@ -27,14 +28,15 @@ test.describe('Order exports', () => {
     ])
   })
 
-  test('a Premium customer gets a real PDF', async ({ page, premiumCustomer: _premium, accountPage }) => {
-    await accountPage.goto()
-    await expect(accountPage.exports.plan).toHaveText('premium')
-    await accountPage.exports.request('PDF')
-    await expect(accountPage.exports.downloadLink('PDF')).toBeVisible(ready)
+  // premiumAccountPage: a page started from the Premium customer's saved session (storageState), account page
+  // already open. Auth and the page object are injected; the test only says what it checks.
+  test('a Premium export has a PDF file signature', async ({ premiumPage, premiumAccountPage }) => {
+    await expect(premiumAccountPage.exports.plan).toHaveText('premium')
+    await premiumAccountPage.exports.request('PDF')
+    await slowExpect(premiumAccountPage.exports.downloadLink('PDF')).toBeVisible()
 
-    const downloadEvent = page.waitForEvent('download')
-    await accountPage.exports.downloadLink('PDF').click()
+    const downloadEvent = premiumPage.waitForEvent('download')
+    await premiumAccountPage.exports.downloadLink('PDF').click()
     const download = await downloadEvent
 
     expect(download.suggestedFilename()).toMatch(/\.pdf$/)

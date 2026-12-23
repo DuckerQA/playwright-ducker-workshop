@@ -33,6 +33,10 @@ dialog.addEventListener('keydown', (event) => {
     close()
     return
   }
+  if (event.key === 'Tab' && hasBug(data, 'modal-tab-stuck')) {
+    event.preventDefault()
+    return
+  }
   if (event.key !== 'Tab' || hasBug(data, 'modal-no-trap')) return
   const items = focusable()
   const first = items[0]

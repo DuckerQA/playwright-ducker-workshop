@@ -1,7 +1,7 @@
 import { test, expect } from '@fixtures'
 
-// Same test, two languages: role locators stay, the strings come from the locale fixture
-for (const locale of ['en-US', 'de-DE']) {
+// Same test, four languages: role locators stay, the strings come from the locale fixture
+for (const locale of ['en-US', 'de-DE', 'es-ES', 'pl-PL']) {
   test.describe(`Shop in ${locale}`, () => {
     test.use({ locale })
 

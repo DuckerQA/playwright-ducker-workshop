@@ -7,6 +7,8 @@ const config = JSON.parse(new URL(location.href).searchParams.get('config') ?? '
 const cachesPages = hasBug(config, 'sw-caches-pages')
 // Bump the version when STATIC changes: activate deletes every other cache
 const CACHE = 'ducker-static-v2'
+// The deals list is public: keep the last copy so the deals page still has something to show offline
+const DEALS_CACHE = 'ducker-api-v1'
 const STATIC = ['/offline', '/styles.css', '/fonts/bricolage-grotesque-latin.woff2']
 
 self.addEventListener('install', (event) => {
@@ -18,7 +20,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE && key !== DEALS_CACHE).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   )
 })
@@ -50,10 +54,23 @@ async function staticFile(request) {
   }
 }
 
+// Network first; the cached copy only when the network fails. Only the public deals list, never private data.
+async function deals(request) {
+  const cache = await caches.open(DEALS_CACHE)
+  try {
+    const response = await fetch(request)
+    if (response.ok) await cache.put(request, response.clone())
+    return response
+  } catch {
+    return (await cache.match(request)) ?? Response.error()
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
   if (event.request.method !== 'GET' || url.origin !== location.origin) return
   if (event.request.mode === 'navigate') event.respondWith(page(event.request))
   else if (/^\/(styles\.css|fonts\/|img\/)/.test(url.pathname)) event.respondWith(staticFile(event.request))
-  // Everything else (API calls) goes to the network untouched
+  else if (url.pathname === '/api/deals') event.respondWith(deals(event.request))
+  // Every other API call goes to the network untouched
 })

@@ -10,27 +10,27 @@ async function requestExport(format) {
     body: JSON.stringify({ format }),
   })
   if (!response.ok) {
-    statusEl.textContent = 'Export failed. Please try again.'
+    statusEl.textContent = tr('Export failed. Please try again.')
     return
   }
   let job = await response.json()
-  statusEl.textContent = 'Export requested'
+  statusEl.textContent = tr('Export requested')
   // Poll for up to 30 s; a failed status check ends the wait instead of looping forever
   for (let attempt = 0; job.status !== 'completed'; attempt++) {
     const poll = attempt < 60 && (await wait(500), await fetch(`/api/exports/${job.id}`).catch(() => null))
     if (!poll?.ok) {
-      statusEl.textContent = 'Export failed. Please try again.'
+      statusEl.textContent = tr('Export failed. Please try again.')
       return
     }
     job = await poll.json()
   }
   const label = format.toUpperCase()
-  statusEl.textContent = `Your ${label} export is ready`
+  statusEl.textContent = tr('Your {format} export is ready', { format: label })
   const item = document.createElement('li')
   const link = document.createElement('a')
   link.href = job.downloadUrl
   link.download = ''
-  link.textContent = `Download ${label} export`
+  link.textContent = tr('Download {format} export', { format: label })
   item.append(link)
   downloads.append(item)
 }

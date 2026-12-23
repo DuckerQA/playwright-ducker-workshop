@@ -9,6 +9,7 @@ export class PickupPage {
   readonly points: Locator
   readonly map: Locator
   readonly details: Locator
+  readonly deliveryEstimate: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -19,6 +20,7 @@ export class PickupPage {
     this.points = page.getByRole('list', { name: 'Pickup points' }).getByRole('listitem')
     this.map = page.getByRole('region', { name: 'Map of pickup points' })
     this.details = page.getByRole('region', { name: 'Selected pickup point' })
+    this.deliveryEstimate = page.getByTestId('delivery-estimate')
   }
 
   async goto() {

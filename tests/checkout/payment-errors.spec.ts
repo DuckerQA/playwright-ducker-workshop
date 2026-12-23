@@ -25,6 +25,13 @@ test.describe('Payment errors', () => {
     await expect(page).toHaveURL('/checkout')
   })
 
+  test('an expired card says the card has expired', async ({ page, checkoutPage }) => {
+    await checkoutPage.pay('4000000000000069') // Expired card: the number is the point of this test, so it stays in sight
+
+    await expect(checkoutPage.error).toHaveText('Your card has expired. Please use a different card.')
+    await expect(page).toHaveURL('/checkout')
+  })
+
   test('the UI copes with the shop being unreachable (mocked)', async ({ page, checkoutPage }) => {
     // A dropped connection can't be produced on cue against the real backend; route.abort() fails the request
     // at the network level, the branch a declined card (402) never reaches

@@ -9,6 +9,15 @@ export const Product = z.object({
 })
 export const ProductList = z.array(Product).nonempty()
 
+// The shape every deals mock in tests/mocking assumes. If the API drifts, this fails and the mocks don't.
+export const Deal = z.object({
+  id: z.string(),
+  name: z.string(),
+  price: z.number().positive(),
+  was: z.number().positive(),
+})
+export const DealList = z.array(Deal)
+
 export const User = z.strictObject({
   id: z.string(),
   email: z.email(),
@@ -91,15 +100,26 @@ export const ProductJsonLd = z.object({
   aggregateRating: z.object({ ratingValue: z.number(), reviewCount: z.number().int() }).optional(),
 })
 
-export const SalaryCase = z.object({
-  id: z.string().regex(/^SAL-\d{3}$/),
-  role: z.enum(['ENGINEER', 'DESIGNER', 'MANAGER']),
-  country: z.string().length(2),
-  currency: z.enum(['GBP', 'USD', 'EUR', 'PLN']),
-  expectedMin: z.number().int().positive(),
-  expectedMax: z.number().int().positive(),
-})
+export const SalaryCase = z
+  .object({
+    id: z.string().regex(/^SAL-\d{3}$/),
+    role: z.enum(['ENGINEER', 'DESIGNER', 'MANAGER']),
+    country: z.string().regex(/^[A-Z]{2}$/), // The format only (two capitals), not whether the country exists
+    currency: z.enum(['GBP', 'USD', 'EUR', 'PLN']),
+    expectedMin: z.number().int().positive(),
+    expectedMax: z.number().int().positive(),
+  })
+  // A band whose min is not below its max is a typo in the data, not a test case
+  .refine((c) => c.expectedMin < c.expectedMax, { error: 'expectedMin must be below expectedMax' })
+
+// An empty array ([]) would collect zero tests, and the run would still be green. Two rows with one ID still get different
+// titles (the role is in the title), so Playwright won't object: check both here
+export const SalaryCases = z
+  .array(SalaryCase)
+  .min(1, { error: 'No salary cases' })
+  .refine((cases) => new Set(cases.map((c) => c.id)).size === cases.length, { error: 'Duplicate case id' })
 
 export type Product = z.infer<typeof Product>
 export type User = z.infer<typeof User>
+export type SalaryCase = z.infer<typeof SalaryCase>
 export type Order = z.infer<typeof Order>
