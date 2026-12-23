@@ -1,6 +1,7 @@
 // In-memory state. It resets on every restart, so each test run starts clean.
 import { randomUUID } from 'node:crypto'
 import { bugs } from './bugs.ts'
+import { perVisitor } from './state.ts'
 import {
   declinedCards,
   discountCodes,
@@ -17,10 +18,10 @@ import {
   type Review,
 } from './data.ts'
 
-export const users: User[] = seedUsers.map((u) => ({ ...u }))
+export const users: User[] = perVisitor('users', () => seedUsers.map((u) => ({ ...u })))
 
 export const findProduct = (id: unknown) => products.find((p) => p.id === id)
-export const reviews: Review[] = seedReviews.map((r) => ({ ...r }))
+export const reviews: Review[] = perVisitor('reviews', () => seedReviews.map((r) => ({ ...r })))
 export const findUser = (id: unknown) => users.find((u) => u.id === id)
 
 export const publicUser = ({ id, email, name, role, status, plan, createdAt }: User) => ({
@@ -42,7 +43,7 @@ export interface Session {
 }
 
 const SESSION_TTL_MS = Number(process.env.SESSION_TTL_SECONDS ?? 3600) * 1000
-export const sessions = new Map<string, Session>()
+export const sessions = perVisitor('sessions', () => new Map<string, Session>())
 
 export function createSession(user: User) {
   const session = { token: randomUUID(), userId: user.id, expiresAt: Date.now() + SESSION_TTL_MS }
@@ -55,11 +56,11 @@ export function endSessionsOf(userId: string) {
 }
 
 // Logins waiting for the second factor
-export const pendingLogins = new Map<string, { userId: string; expiresAt: number }>()
+export const pendingLogins = perVisitor('pendingLogins', () => new Map<string, { userId: string; expiresAt: number }>())
 
 // --- Carts (keyed by a cart cookie, so every browser context starts empty) ---
 
-export const carts = new Map<string, Map<string, number>>()
+export const carts = perVisitor('carts', () => new Map<string, Map<string, number>>())
 
 // --- Users ---
 
@@ -154,7 +155,7 @@ export interface Order {
   createdAt: string
 }
 
-export const orders: Order[] = []
+export const orders: Order[] = perVisitor('orders', (): Order[] => [])
 
 const cents = (value: number) => Math.round(value * 100) / 100
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
@@ -259,7 +260,7 @@ export interface ExportJob {
   readyAt: number
 }
 
-export const exportJobs = new Map<string, ExportJob>()
+export const exportJobs = perVisitor('exportJobs', () => new Map<string, ExportJob>())
 
 export function createExport(user: User, format: ExportFormat) {
   const now = Date.now()

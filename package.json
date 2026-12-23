@@ -26,6 +26,7 @@
     "check": "npm run typecheck && npm run lint && npm run lint:selftest && npm run format:check && npm run readme:bugs -- --check && npm run test:catalog -- --check && npm test"
   },
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "express": "^5.3.0",
     "leaflet": "1.9.4",
     "ws": "^8.23.3"

@@ -36,3 +36,7 @@ playwright/.auth/
 
 # Local QA artefacts (screenshots from review tools)
 .qa/
+
+# Vercel: static files copied at build time, local link to the project
+/public/
+.vercel/
