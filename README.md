@@ -243,3 +243,11 @@ docker compose run --rm tests npx playwright test --project=visual --update-snap
 Review new baselines before committing them: a baseline that captured a bug makes the bug the expected result.
 
 The image tag (`mcr.microsoft.com/playwright:v1.65.2-noble`) must match the exact `@playwright/test` version in `package.json`.
+
+## Hosted demo (Vercel)
+
+The shop also runs on Vercel, as one function (`api/index.ts`, routing in `vercel.json`). Serverless instances don't share memory, so on Vercel every visitor gets a private copy of the shop's state (`apps/ducker-shop/sandbox.ts`): a `sandbox` cookie names it, Upstash Redis keeps it between requests, and it expires after a day without changes. A request that only reads costs one Redis read. Locally nothing changes: without `VERCEL` the shop is the plain in-memory app the suite tests.
+
+Setup: import the repo in Vercel, add Upstash Redis from the Vercel Marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`; `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too), deploy. Don't set `BUGS` there: the public shop runs clean.
+
+Differences from a local run: no live stock on `/deals` (no WebSocket server), and data created in one browser (e.g. a user made through the admin API) isn't visible from another, because each one has its own sandbox. Run the suite locally, not against the hosted demo.

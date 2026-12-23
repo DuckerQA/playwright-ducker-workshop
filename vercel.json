@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "rm -rf public && mkdir -p public/vendor && cp -R apps/ducker-shop/public/. public/ && cp -R node_modules/leaflet/dist public/vendor/leaflet",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.ts": { "includeFiles": "apps/ducker-shop/public/img/**" }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

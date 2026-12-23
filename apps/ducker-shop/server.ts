@@ -22,6 +22,7 @@ import { registerPages } from './routes/register.ts'
 import { litePages } from './routes/lite.ts'
 import { profilePages } from './routes/profile.ts'
 import { attachStockSocket } from './ws.ts'
+import { redisFromEnv, sandbox } from './sandbox.ts'
 import { messagePage } from './views/layout.ts'
 
 const port = Number(process.env.PORT ?? 3000)
@@ -39,6 +40,8 @@ app.use(express.json())
 app.use(express.static(path.join(import.meta.dirname, 'public')))
 // Map library, served from node_modules: no CDN, so the shop also works offline
 app.use('/vendor/leaflet', express.static(path.join(import.meta.dirname, '../../node_modules/leaflet/dist')))
+// Hosted demo on Vercel: each visitor's state lives in Redis between requests (see sandbox.ts)
+if (process.env.VERCEL) app.use(sandbox(redisFromEnv()))
 
 // Extensions that live outside this repo (e.g. extra bugs for blind testing):
 //   SHOP_PLUGINS=/abs/path/plugin.mjs npm run shop
@@ -72,8 +75,12 @@ app.use((error: Error & { status?: number; type?: string }, req: Request, res: R
   res.status(status).json({ error: message, requestId, ...(bugs.has('error-leak') && { stack: error.stack }) })
 })
 
-const server = app.listen(port, () => {
-  console.log(`Ducker Shop on http://localhost:${port}${bugs.size ? ` with bugs: ${[...bugs].join(', ')}` : ''}`)
-})
+// On Vercel the platform serves the app (no WebSocket there, so /deals shows no live stock)
+if (!process.env.VERCEL) {
+  const server = app.listen(port, () => {
+    console.log(`Ducker Shop on http://localhost:${port}${bugs.size ? ` with bugs: ${[...bugs].join(', ')}` : ''}`)
+  })
+  attachStockSocket(server)
+}
 
-attachStockSocket(server)
+export default app

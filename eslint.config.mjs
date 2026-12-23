@@ -2,7 +2,17 @@ import tseslint from 'typescript-eslint'
 import playwright from 'eslint-plugin-playwright'
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'playwright-report/', 'test-results/', 'blob-report/', 'tests/__lint-selftest__/'] },
+  {
+    ignores: [
+      'node_modules/',
+      'playwright-report/',
+      'test-results/',
+      'blob-report/',
+      'tests/__lint-selftest__/',
+      'public/',
+      '.vercel/',
+    ],
+  },
   {
     files: ['**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],

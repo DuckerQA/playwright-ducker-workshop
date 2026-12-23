@@ -5,6 +5,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    // Vercel compiles the shop to .js: its relative imports must point at .js too
+    "rewriteRelativeImportExtensions": true,
     "noEmit": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
