@@ -105,12 +105,15 @@ async function worker() {
         ? 'caught'
         : 'BROKEN'
     let note = ''
-    // The bug broke the setup project, so the spec never ran. Run the spec without dependencies: it must pass on the
-    // clean app that way (so it doesn't need setup) and fail with the bug, to count as caught by that spec.
+    // The bug broke the setup project, so the spec never ran. Run the spec without dependencies: a test of that spec
+    // which passes on the clean app that way (so it doesn't need setup) has to fail with the bug, to count as caught
+    // by that spec. Compared test by test: the spec's other tests may need setup's sessions and fail either way.
     const setupOnly = result.failedFiles.length > 0 && result.failedFiles.every((f) => f.startsWith('tests/setup/'))
     if (outcome === 'BROKEN' && setupOnly && !result.globalErrors.length) {
       const alone = (bug: string) => run([caughtBy, '--no-deps'], bug, projectOf(id))
-      if ((await alone('')).passed && (await alone(id)).failedFiles.includes(caughtBy)) {
+      const [clean, bugged] = [await alone(''), await alone(id)]
+      const ownTest = (test: string) => test.startsWith(`${caughtBy} › `) && clean.passedTests.includes(test)
+      if (bugged.failedTests.some(ownTest)) {
         outcome = 'caught'
         note = '  (also breaks setup)'
       }

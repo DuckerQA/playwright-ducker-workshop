@@ -23,13 +23,16 @@ export interface RunResult {
   output: string
   // Spec files with at least one failed test, relative to the repo root (e.g. tests/cart/add-to-cart.spec.ts)
   failedFiles: string[]
+  // Single tests as "file › title" (file relative to the repo root), for comparing two runs test by test
+  passedTests: string[]
+  failedTests: string[]
   // Errors outside any test: webServer crash, config or import errors
   globalErrors: string[]
 }
 
 interface JsonSuite {
   file: string
-  specs: { ok: boolean; file: string }[]
+  specs: { ok: boolean; file: string; title: string }[]
   suites?: JsonSuite[]
 }
 
@@ -38,6 +41,10 @@ function failedFilesOf(suites: JsonSuite[] = []): string[] {
     ...s.specs.filter((spec) => !spec.ok).map((spec) => spec.file),
     ...failedFilesOf(s.suites),
   ])
+}
+
+function specsOf(suites: JsonSuite[] = []): JsonSuite['specs'] {
+  return suites.flatMap((s) => [...s.specs, ...specsOf(s.suites)])
 }
 
 // Runs Playwright against a fresh shop with the given seeded bugs ('' = clean app)
@@ -70,6 +77,8 @@ export async function runPlaywright(args: string[], bugs: string) {
     child.stderr.on('data', (chunk: Buffer) => (output += chunk.toString()))
     child.on('close', (code) => {
       let failedFiles: string[] = []
+      let passedTests: string[] = []
+      let failedTests: string[] = []
       let globalErrors: string[] = []
       try {
         const report = JSON.parse(fs.readFileSync(jsonFile, 'utf8')) as {
@@ -80,12 +89,18 @@ export async function runPlaywright(args: string[], bugs: string) {
         // Spec paths in the report are relative to testDir; make them relative to the repo root
         const prefix = path.relative(process.cwd(), report.config.rootDir)
         failedFiles = [...new Set(failedFilesOf(report.suites).map((f) => path.join(prefix, f)))]
+        const specs = specsOf(report.suites).map((spec) => ({
+          ok: spec.ok,
+          id: `${path.join(prefix, spec.file)} › ${spec.title}`,
+        }))
+        passedTests = specs.filter((spec) => spec.ok).map((spec) => spec.id)
+        failedTests = specs.filter((spec) => !spec.ok).map((spec) => spec.id)
         globalErrors = report.errors.map((e) => e.message ?? 'unknown error')
       } catch {
         globalErrors = ['no JSON report: Playwright did not finish']
       }
       fs.rmSync(runDir, { recursive: true, force: true })
-      resolve({ passed: code === 0, output, failedFiles, globalErrors })
+      resolve({ passed: code === 0, output, failedFiles, passedTests, failedTests, globalErrors })
     })
   })
 }
