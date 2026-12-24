@@ -1,0 +1,12 @@
+/* Applied to every toHaveScreenshot (stylePath in playwright.config.ts), never to the page users see.
+   The seeded-bug banner appears whenever the shop runs with BUGS=...: without this rule every full-page
+   screenshot would fail on the banner alone, and a visual spec would "catch" any bug for the wrong reason. */
+.bug-banner {
+  display: none !important;
+}
+
+/* The language menu in the header came after the baselines; it has its own functional test
+   (tests/i18n/switcher.spec.ts). Hidden here until the baselines are regenerated in the CI container. */
+.lang-menu {
+  display: none !important;
+}

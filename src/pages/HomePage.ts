@@ -30,7 +30,8 @@ export class HomePage {
     // Filled in late by promo.js: tests wait for its text before measuring or comparing the page
     this.promo = page.locator('#promo-bar')
     this.nav = page.getByRole('navigation', { name: 'Main' })
-    this.quickView = new QuickViewDialog(page.getByRole('dialog'))
+    // Opened from a card but rendered outside it, next to the grid: its own root, not the card's
+    this.quickView = new QuickViewDialog(page.getByRole('dialog'), strings)
   }
 
   async goto() {

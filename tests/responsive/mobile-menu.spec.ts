@@ -33,6 +33,15 @@ test.describe('Mobile menu', () => {
   })
 })
 
+// A phone preset (devices['Pixel 7']: touch, isMobile), not a narrow window: CSS for touch screens only applies here
+test('on a phone the cart link stays in the header', { tag: '@phone-only' }, async ({ homePage }) => {
+  const { header } = homePage
+  await homePage.goto()
+
+  await expect(header.menuButton).toHaveAttribute('aria-expanded', 'false')
+  await expect(header.cartLink).toBeVisible()
+})
+
 test('on a desktop screen the links are shown and there is no menu toggle', async ({ homePage }) => {
   const { header } = homePage
   await homePage.goto()

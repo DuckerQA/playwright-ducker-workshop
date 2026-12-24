@@ -4,6 +4,14 @@ const errorBox = document.getElementById('checkout-error')
 const checkoutFlags = JSON.parse(document.getElementById('checkout-bugs').textContent)
 const leakErrors = hasBug(checkoutFlags, 'payment-error-leak')
 
+// The delivery estimate follows the chosen shipping method
+const estimates = JSON.parse(document.getElementById('delivery-estimates').textContent)
+const estimateEl = document.querySelector('[data-testid="delivery-estimate"]')
+form?.addEventListener('change', (event) => {
+  if (event.target.name !== 'shippingMethod' || hasBug(checkoutFlags, 'delivery-estimate-stale')) return
+  estimateEl.textContent = tr(estimates[event.target.value])
+})
+
 // The date input gives yyyy-mm-dd in every current browser: send it as it is.
 // Seeded bug: an old "Safari fix" sniffs the user agent and reformats the date, which the API rejects.
 const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
@@ -40,7 +48,7 @@ form?.addEventListener('submit', async (event) => {
     })
   } catch {
     button.removeAttribute('aria-disabled')
-    errorBox.textContent = 'We could not reach the shop. Check your connection and try again.'
+    errorBox.textContent = tr('We could not reach the shop. Check your connection and try again.')
     return
   }
   const body = await response.json().catch(() => ({}))
@@ -50,16 +58,20 @@ form?.addEventListener('submit', async (event) => {
   }
   button.removeAttribute('aria-disabled')
   if (response.status === 402) {
+    const expired = body.code === 'expired_card' && !hasBug(checkoutFlags, 'expired-card-generic')
     errorBox.textContent = leakErrors
-      ? `Payment failed: ${response.status} ${body.code}`
-      : 'Payment declined. Please use a different card.'
+      ? tr('Payment failed: {status} {code}', { status: response.status, code: body.code })
+      : expired
+        ? tr('Your card has expired. Please use a different card.')
+        : tr('Payment declined. Please use a different card.')
     return
   }
-  const details = (body.details ?? []).map((d) => `${d.field}: ${d.message}`)
+  // English shows the API's field path and message as they are; the other languages a label and a translation
+  const details = (body.details ?? []).map((d) => `${tr(d.field)}: ${tr(d.message)}`)
   // No field errors (a 5xx, an unexpected status): nothing for the user to fix, so don't ask them to
   if (details.length === 0) {
-    errorBox.textContent = 'Something went wrong on our side. Please try again in a moment.'
+    errorBox.textContent = tr('Something went wrong on our side. Please try again in a moment.')
     return
   }
-  errorBox.textContent = ['Please fix the following:', ...details].join(' ')
+  errorBox.textContent = [tr('Please fix the following:'), ...details].join(' ')
 })

@@ -1,5 +1,18 @@
+import { randomInt, randomUUID } from 'node:crypto'
 import { faker } from '@faker-js/faker'
 import { test, expect } from '@fixtures'
+
+// Replay the Faker-generated values with the seed from the report: FAKER_SEED=<seed> npx playwright test register
+function fakerSeed() {
+  const fromEnv = process.env.FAKER_SEED
+  if (fromEnv === undefined) return randomInt(2 ** 31)
+  // Same range as the random seed above; a huge number would also lose precision in Number()
+  const seed = Number(fromEnv)
+  if (!/^\d+$/.test(fromEnv) || seed >= 2 ** 31) {
+    throw new Error(`FAKER_SEED must be a whole number below 2^31, got "${fromEnv}"`)
+  }
+  return seed
+}
 
 test.describe('Registration', () => {
   test('a new user can create an account (Faker, seeded and logged)', async ({
@@ -7,13 +20,14 @@ test.describe('Registration', () => {
     registerPage,
     trackRegisteredUser,
   }, testInfo) => {
-    // Seed per test and attach it: random data, but every failure can be replayed
-    const seed = Date.now() + testInfo.workerIndex
+    // The seed makes the data replayable, not unique: two tests can draw the same seed. Uniqueness comes from
+    // the UUID, and the password isn't from Faker, so the attached seed is not enough to rebuild it.
+    const seed = fakerSeed()
     faker.seed(seed)
     const user = {
-      email: faker.internet.email({ provider: 'ducker.test' }).toLowerCase(),
+      email: `qa-${randomUUID()}@ducker.test`,
       name: faker.person.fullName(),
-      password: faker.internet.password({ length: 16 }),
+      password: `pw-${randomUUID()}`,
     }
     await testInfo.attach('faker-seed', { body: String(seed), contentType: 'text/plain' })
     await testInfo.attach('generated-user', {
@@ -45,9 +59,12 @@ test.describe('Registration', () => {
     })
   }
 
-  test('an existing email is rejected, whatever its case', async ({ page, registerPage }) => {
+  test('an existing email is rejected, whatever its case', async ({ page, registerPage, createUser }) => {
+    // A throwaway account, not the seeded user every worker shares: with the bug on, the duplicate this test
+    // creates must not end up next to an account other tests rely on
+    const existing = await createUser()
     await registerPage.goto()
-    await registerPage.register({ email: 'USER@Ducker.Shop', name: 'Copy Cat', password: 'long-enough-1' })
+    await registerPage.register({ email: existing.email.toUpperCase(), name: 'Copy Cat', password: 'long-enough-1' })
 
     await expect(registerPage.errors).toContainText('An account with this email already exists')
     await expect(page).toHaveURL('/register')

@@ -2,6 +2,7 @@ import { test as base } from '@playwright/test'
 import { AccountPage } from '@pages/AccountPage'
 import { AdminUsersPage } from '@pages/AdminUsersPage'
 import { CartPage } from '@pages/CartPage'
+import { CareersPage } from '@pages/CareersPage'
 import { CheckoutPage } from '@pages/CheckoutPage'
 import { DealsPage } from '@pages/DealsPage'
 import { HomePage } from '@pages/HomePage'
@@ -9,6 +10,7 @@ import { LoginPage } from '@pages/LoginPage'
 import { OrderPage } from '@pages/OrderPage'
 import { PickupPage } from '@pages/PickupPage'
 import { ProductPage } from '@pages/ProductPage'
+import { ProfilePage } from '@pages/ProfilePage'
 import { RegisterPage } from '@pages/RegisterPage'
 import { SalaryPage } from '@pages/SalaryPage'
 import { SitemapPage } from '@pages/SitemapPage'
@@ -31,6 +33,8 @@ interface PageFixtures {
   salaryPage: SalaryPage
   sitemapPage: SitemapPage
   wishlistPage: WishlistPage
+  careersPage: CareersPage
+  profilePage: ProfilePage
 }
 
 export const test = base.extend<PageFixtures>({
@@ -50,4 +54,6 @@ export const test = base.extend<PageFixtures>({
   salaryPage: async ({ page }, use) => use(new SalaryPage(page)),
   sitemapPage: async ({ page }, use) => use(new SitemapPage(page)),
   wishlistPage: async ({ page }, use) => use(new WishlistPage(page)),
+  careersPage: async ({ page }, use) => use(new CareersPage(page)),
+  profilePage: async ({ page }, use) => use(new ProfilePage(page)),
 })

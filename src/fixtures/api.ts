@@ -21,7 +21,7 @@ export const test = base.extend<ApiFixtures, WorkerApiFixtures>({
   newApiContext: async ({ playwright }, use) => {
     const contexts: APIRequestContext[] = []
     await use(async (role) => {
-      // request.newContext() does not inherit use.baseURL
+      // Explicit baseURL: the docs only promise config inheritance for browser contexts
       const context = await playwright.request.newContext({
         baseURL: env.baseURL,
         storageState: role ? authFile(role) : undefined,

@@ -1,0 +1,5 @@
+[
+  { "country": "GB", "role": "ENGINEER", "currency": "GBP", "min": 60000, "max": 120000 },
+  { "country": "DE", "role": "DESIGNER", "currency": "EUR", "min": 55000, "max": 90000 },
+  { "country": "PL", "role": "MANAGER", "currency": "PLN", "min": 200000, "max": 380000 }
+]

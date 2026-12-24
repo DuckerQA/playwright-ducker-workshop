@@ -20,5 +20,25 @@ const de: Strings = {
   skipLink: 'Zum Inhalt springen',
 }
 
-// Playwright's `locale` option ('de-DE') -> strings
-export const stringsFor = (locale = 'en-US'): Strings => (locale.toLowerCase().startsWith('de') ? de : en)
+const es: Strings = {
+  products: 'Productos',
+  cart: 'Carrito',
+  heroTitle: 'Patos de goma para testers',
+  addToCart: 'Añadir al carrito',
+  added: (name: string) => `${name} añadido al carrito`,
+  skipLink: 'Saltar al contenido',
+}
+
+const pl: Strings = {
+  products: 'Produkty',
+  cart: 'Koszyk',
+  heroTitle: 'Gumowe kaczki dla testerów',
+  addToCart: 'Dodaj do koszyka',
+  added: (name: string) => `Dodano do koszyka: ${name}`,
+  skipLink: 'Przejdź do treści',
+}
+
+const byLanguage: Record<string, Strings> = { en, de, es, pl }
+
+// Playwright's `locale` option ('de-DE') -> strings, English for anything the shop doesn't speak
+export const stringsFor = (locale = 'en-US'): Strings => byLanguage[locale.slice(0, 2).toLowerCase()] ?? en

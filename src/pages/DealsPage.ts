@@ -43,6 +43,25 @@ export class DealsPage {
     await this.page.goto('/deals', { waitUntil: 'domcontentloaded' })
   }
 
+  // A final toBeHidden() can't see an error that came and went. Check the alert after every DOM change instead.
+  // It sees what the DOM changes (here: the `hidden` attribute), not a CSS animation or transition on its own.
+  async recordErrorAlert() {
+    await this.page.addInitScript(() => {
+      const w = window as Window & { errorAlertShown?: boolean }
+      w.errorAlertShown = false
+      new MutationObserver(() => {
+        const alerts = Array.from(document.querySelectorAll<HTMLElement>('[role="alert"]'))
+        if (alerts.some((el) => el.textContent?.includes('Something went wrong') && el.checkVisibility())) {
+          w.errorAlertShown = true
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true })
+    })
+  }
+
+  errorAlertWasShown() {
+    return this.page.evaluate(() => (window as Window & { errorAlertShown?: boolean }).errorAlertShown)
+  }
+
   deal(name: string) {
     return new DealCard(this.page.getByRole('article', { name }))
   }

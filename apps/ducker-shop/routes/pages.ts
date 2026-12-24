@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { Router } from 'express'
 import { bugs } from '../bugs.ts'
-import { imageFile, internalCredentials, products } from '../data.ts'
+import { imageFile, internalCredentials, products, type Role } from '../data.ts'
 import { body, cookies, field, requirePage, safeNext, sessionOf, setSessionCookie, userOf, view } from '../http.ts'
 import {
   createSession,
@@ -22,6 +22,7 @@ import { accountPage, orderNotFound, orderPage } from '../views/account.ts'
 import { internalStatusPage, userDetailPage, usersPage } from '../views/admin.ts'
 import { loginPage, totpPage } from '../views/auth.ts'
 import { checkoutPage } from '../views/checkout.ts'
+import { isLang, translateText } from '../i18n.ts'
 import { messagePage } from '../views/layout.ts'
 import { sitemapPage } from '../views/sitemap.ts'
 import { cartPage, homePage, productImage, wishlistPage } from '../views/shop.ts'
@@ -40,6 +41,16 @@ pages.use((req, res, next) => {
 
 pages.get('/', (req, res) => {
   res.send(homePage(view(req), products, findProduct(req.query.added)))
+})
+
+// Language switcher in the header: remember the choice, then go back to the page it came from
+pages.get('/lang/:lang', (req, res) => {
+  if (!isLang(req.params.lang)) {
+    res.status(404).send(messagePage(view(req), 'Not found', 'This shop does not speak that language.'))
+    return
+  }
+  res.cookie('lang', req.params.lang, { sameSite: 'lax', path: '/', maxAge: 365 * 24 * 60 * 60 * 1000 })
+  res.redirect(303, safeNext(req.query.next) ?? '/')
 })
 
 pages.get('/img/:id.svg', (req, res) => {
@@ -111,7 +122,13 @@ pages.post('/checkout', requirePage(), (req, res) => {
     cardNumber: field(req, 'cardNumber'),
   })
   if (!result.ok) {
-    const paymentError = result.status === 402 ? 'Payment declined. Please use a different card.' : undefined
+    const expired = result.code === 'expired_card' && !bugs.has('expired-card-generic')
+    const paymentError =
+      result.status !== 402
+        ? undefined
+        : expired
+          ? 'Your card has expired. Please use a different card.'
+          : 'Payment declined. Please use a different card.'
     res.status(result.status).send(checkoutPage(view(req), lines, { errors: result.details, values, paymentError }))
     return
   }
@@ -207,14 +224,22 @@ pages.get('/account', requirePage(), (req, res) => {
 
 // --- Admin ---
 
-pages.get('/admin/users', requirePage('admin', 'editor'), (req, res) => {
+// Seeded bugs: editors are locked out of the users list (403 "Access denied"), or any logged-in user gets in
+const usersListRoles: Role[] = bugs.has('users-list-open')
+  ? []
+  : bugs.has('editor-locked-out')
+    ? ['admin']
+    : ['admin', 'editor']
+
+pages.get('/admin/users', requirePage(...usersListRoles), (req, res) => {
   const q = text(req.query.q)
+  const ctx = view(req)
   const status = req.query.deleted
-    ? 'User deleted'
+    ? translateText(ctx.lang, 'User deleted')
     : req.query.updated
-      ? `Role updated for ${text(req.query.updated)}`
+      ? translateText(ctx.lang, 'Role updated for {email}', { email: text(req.query.updated) })
       : ''
-  res.send(usersPage(view(req), filterUsers(q), { q, status }))
+  res.send(usersPage(ctx, filterUsers(q), { q, status }))
 })
 
 pages.get('/admin/users/:id', requirePage('admin', 'editor'), (req, res) => {
@@ -233,7 +258,7 @@ pages.post('/admin/users/:id/role', requirePage('admin'), (req, res) => {
     res.sendStatus(400)
     return
   }
-  user.role = role as typeof user.role
+  if (!bugs.has('role-not-saved')) user.role = role as typeof user.role
   res.redirect(303, `/admin/users?updated=${encodeURIComponent(user.email)}`)
 })
 
@@ -246,6 +271,11 @@ pages.post('/admin/users/:id/delete', canDeleteUsers, (req, res) => {
     return
   }
   deleteUser(user.id)
+  // Seeded bug: the form route also deletes every user whose name starts with the same word (a LIKE 'word%' query)
+  if (bugs.has('delete-same-name-prefix')) {
+    const word = user.name.split(' ')[0]
+    for (const other of filterUsers('').filter((u) => u.name.split(' ')[0] === word)) deleteUser(other.id)
+  }
   res.redirect(303, '/admin/users?deleted=1')
 })
 

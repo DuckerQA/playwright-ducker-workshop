@@ -23,5 +23,9 @@ test.describe('Shop API', { tag: '@api' }, () => {
     const body: unknown = await response.json()
     expect(body).toMatchSchema(Cart)
     expect(body).toEqual({ items: [{ productId: 'classic', quantity: 2 }] })
+
+    // The echo is not proof: read the cart back (same context, same cart cookie)
+    const stored: unknown = await (await request.get('/api/cart')).json()
+    expect(stored).toEqual({ items: [{ productId: 'classic', quantity: 2 }] })
   })
 })

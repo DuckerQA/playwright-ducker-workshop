@@ -1,3 +1,4 @@
 # Demo password of a seeded Ducker Shop account, hard-coded in the first commit.
 # Fixed in the next commit (the test now creates its own user); this only silences the old history.
-aeafa78c6ec9685ee8b39bd84a6c3fb527a5ea5a:tests/api/auth.api.spec.ts:generic-api-key:35
+# The root commit was rewritten (aeafa78c -> ecb4b945), so the fingerprint follows the current SHA.
+ecb4b945b1ee703a85e5ac5f145acbc43526d363:tests/api/auth.api.spec.ts:generic-api-key:35

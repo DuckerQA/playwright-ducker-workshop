@@ -1,4 +1,5 @@
 import { test, expect } from '@fixtures'
+import { graphqlOperation, isGraphql } from '@utils/graphql'
 
 // Fonts and anti-aliasing differ between operating systems, so baselines come from one place: the Linux image
 // CI uses. The `visual` project exists on Linux only (playwright.config.ts). Run and update them with
@@ -23,22 +24,25 @@ test.describe('Visual regression', { tag: '@visual' }, () => {
     await expect(homePage.product('Hotfix Duck').root).toHaveScreenshot('product-card.png')
   })
 
-  test('deals page, with the moving parts masked', async ({ page, dealsPage }) => {
+  test('deals page, with the moving parts pinned', async ({ page, dealsPage }) => {
     // The third-party chat shows up on its own schedule: keep it out instead of racing it
     await page.route('**/thirdparty/**', (route) => route.abort())
+    // The duck of the day changes daily. A fixed answer instead of a mask: its name and price format stay in the shot
+    await page.route(isGraphql, async (route) => {
+      if (graphqlOperation(route.request()) !== 'DuckOfTheDay') return route.fallback()
+      await route.fulfill({ json: { data: { duckOfTheDay: { id: 'debug', name: 'Debug Duck', price: 14.5 } } } })
+    })
     // A fixed time alone still lets timers run: deals.js shows a promo 800 ms after load, so the capture would
     // sometimes include it. Fake timers, paused before the page loads: the countdown shows 12:00:00 and no timer
-    // fires at all, so the promo stays hidden (as in the baseline).
+    // fires at all, so the promo stays hidden (as in the baseline). install() starts a minute early: its clock keeps
+    // running, so pauseAt(now) right after install({ time: now }) is already in the past and throws.
     const now = new Date('2026-12-04T12:00:00Z')
-    await page.clock.install({ time: now })
+    await page.clock.install({ time: new Date(now.getTime() - 60_000) })
     await page.clock.pauseAt(now)
     await dealsPage.goto()
     await expect(dealsPage.status).toHaveText('4 deals')
-    // The duck of the day changes daily: masked, so only its box is compared
-    await expect(page).toHaveScreenshot('deals.png', {
-      fullPage: true,
-      mask: [page.getByRole('complementary', { name: 'Duck of the day' })],
-    })
+    await expect(dealsPage.duckOfTheDay).toHaveText('Duck of the day: Debug Duck ($14.50)')
+    await expect(page).toHaveScreenshot('deals.png', { fullPage: true })
   })
 
   test('pickup page with the map', async ({ page, pickupPage }) => {

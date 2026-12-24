@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test'
+import type { Download, Locator } from '@playwright/test'
 
 type Format = 'CSV' | 'PDF'
 
@@ -25,5 +25,14 @@ export class ExportPanel {
 
   async request(format: Format) {
     await this.button(format).click()
+  }
+
+  // Request, wait for the job, download. The test asserts on the Download it gets back.
+  async exportAs(format: Format): Promise<Download> {
+    await this.request(format)
+    const download = this.root.page().waitForEvent('download')
+    // The link appears when the job is done: up to ~2.5 s plus polling
+    await this.downloadLink(format).click({ timeout: 10_000 })
+    return download
   }
 }

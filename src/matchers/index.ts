@@ -2,6 +2,10 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect as base, type Locator, type Page } from '@playwright/test'
 import { z } from 'zod'
 
+// The shape only (something@domain.tld), not a full RFC 5322 check: jan@gmail..com passes, hence toHaveEmailFormat
+// and not toBeValidEmail. Good enough to catch "not an email at all"; the app's own validation is tested through the app
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 export const expect = base.extend({
@@ -40,17 +44,23 @@ export const expect = base.extend({
     }
   },
 
-  // Built on a web-first matcher, so it retries like toHaveText
+  // Both matchers below are built on web-first matchers, so they retry until the timeout like toHaveText.
+  // base(locator) is a fresh expect: it knows the config's timeout, not one set with expect.configure({ timeout }).
+  // this.timeout carries that one over; options.timeout is the caller's own.
   async toHaveUserRole(locator: Locator, expected: 'user' | 'editor' | 'admin', options?: { timeout?: number }) {
+    const timeout = options?.timeout ?? this.timeout
     let pass = true
     let actual: unknown
+    let cause = ''
     try {
-      // The role the admin sees, not a data attribute
-      if (this.isNot) await base(locator).not.toHaveText(expected, options)
-      else await base(locator).toHaveText(expected, options)
+      // data-role is the machine-readable role; the visible text can be translated or styled
+      if (this.isNot) await base(locator).not.toHaveAttribute('data-role', expected, { timeout })
+      else await base(locator).toHaveAttribute('data-role', expected, { timeout })
     } catch (error) {
       pass = false
       actual = (error as { matcherResult?: { actual?: unknown } }).matcherResult?.actual
+      // Keep the real cause: "found none" can also mean the locator matched two elements
+      cause = error instanceof Error ? error.message : String(error)
     }
     if (this.isNot) pass = !pass
     return {
@@ -60,8 +70,36 @@ export const expect = base.extend({
       actual,
       message: () =>
         pass
-          ? `Expected role not to be "${expected}"`
-          : `Expected role "${expected}", but found "${typeof actual === 'string' ? actual : 'none'}"`,
+          ? `Expected role not to be "${expected}", but found "${typeof actual === 'string' ? actual : 'none'}"\n\n${cause}`
+          : `Expected role "${expected}", but found "${typeof actual === 'string' ? actual : 'none'}"\n\n${cause}`,
+    }
+  },
+
+  // toHaveEmailFormat: the same shape, built on toHaveValue(EMAIL)
+  async toHaveEmailFormat(locator: Locator, options?: { timeout?: number }) {
+    const timeout = options?.timeout ?? this.timeout
+    let pass = true
+    let actual: unknown
+    let cause = ''
+    try {
+      if (this.isNot) await base(locator).not.toHaveValue(EMAIL, { timeout })
+      else await base(locator).toHaveValue(EMAIL, { timeout })
+    } catch (error) {
+      pass = false
+      actual = (error as { matcherResult?: { actual?: unknown } }).matcherResult?.actual
+      // Keep the real cause: "found none" can also mean the locator matched two elements
+      cause = error instanceof Error ? error.message : String(error)
+    }
+    if (this.isNot) pass = !pass
+    return {
+      pass,
+      name: 'toHaveEmailFormat',
+      expected: EMAIL,
+      actual,
+      message: () =>
+        pass
+          ? `Expected no email format, but received "${typeof actual === 'string' ? actual : 'nothing'}"\n\n${cause}`
+          : `Expected an email format, but received "${typeof actual === 'string' ? actual : 'nothing'}"\n\n${cause}`,
     }
   },
 })

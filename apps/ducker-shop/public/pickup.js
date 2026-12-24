@@ -12,10 +12,14 @@ const pointById = new Map(config.points.map((p) => [p.id, p]))
 // --- Map ---
 const mapEl = document.getElementById('pickup-map')
 mapEl.hidden = false
+// Leaflet's own zoom buttons: their titles are their accessible names
+L.Control.Zoom.mergeOptions({ zoomInTitle: tr('Zoom in'), zoomOutTitle: tr('Zoom out') })
 const map = L.map(mapEl, { scrollWheelZoom: false })
 L.tileLayer(config.tiles, {
   maxZoom: 18,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  attribution: tr('&copy; {osm} contributors', {
+    osm: '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }),
 }).addTo(map)
 map.fitBounds(
   config.points.map((p) => [p.lat, p.lng]),
@@ -59,8 +63,8 @@ let swimRoute = null
 function select(id) {
   const point = pointById.get(id)
   document.getElementById('pickup-details-title').textContent = point.name
-  document.getElementById('pickup-details-address').textContent = `${point.address}, ${point.city}`
-  document.getElementById('pickup-details-hours').textContent = point.hours
+  document.getElementById('pickup-details-address').textContent = `${point.address}, ${tr(point.city)}`
+  document.getElementById('pickup-details-hours').textContent = tr(point.hours)
   details.hidden = false
   for (const choose of list.querySelectorAll('button[data-point]')) {
     choose.setAttribute('aria-pressed', String(choose.dataset.point === id))
@@ -107,7 +111,7 @@ async function showNearest({ coords }) {
   const response = await fetch(`/api/pickup-points?lat=${lat}&lng=${lng}`).catch(() => null)
   button.removeAttribute('aria-disabled')
   if (!response?.ok) {
-    statusEl.textContent = 'Could not load pickup points. Please try again.'
+    statusEl.textContent = tr('Could not load pickup points. Please try again.')
     return
   }
   const points = await response.json()
@@ -121,7 +125,7 @@ async function showNearest({ coords }) {
     fillColor: '#ffc83d',
     fillOpacity: 1,
   })
-    .bindTooltip('You are here', { className: 'duck-tooltip' })
+    .bindTooltip(tr('You are here'), { className: 'duck-tooltip' })
     .addTo(map)
   // A dashed swim route to the nearest point
   swimRoute = L.polyline(
@@ -138,12 +142,25 @@ async function showNearest({ coords }) {
     ],
     { padding: [48, 48], maxZoom: 12 },
   )
-  statusEl.textContent = 'Nearest to your location'
+  statusEl.textContent = tr('Nearest to your location')
+  showDeliveryEstimate(points[0].distanceKm)
 }
+
+// Couriers cover the area around our pickup points; further away the parcel goes international.
+// Seeded bug: the estimate ignores where the shopper is.
+function showDeliveryEstimate(nearestKm) {
+  const estimate = document.getElementById('delivery-estimate')
+  const international = nearestKm > 500 && !has('geo-delivery-default')
+  estimate.textContent = international ? tr('International delivery: 7-10 days') : tr('Delivery: 2-3 days')
+  estimate.hidden = false
+}
+
+// Seeded bug (geo-denial-remembered): one "no" is remembered, so access granted later is never used
+let denied = false
 
 function locationFailed() {
   button.removeAttribute('aria-disabled')
-  statusEl.textContent = 'Location is not available. Pick your city instead.'
+  statusEl.textContent = tr('Location is not available. Pick your city instead.')
   document.getElementById('city').focus()
 }
 
@@ -152,11 +169,22 @@ button.hidden = false
 button.addEventListener('click', () => {
   if (button.getAttribute('aria-disabled') === 'true') return
   button.setAttribute('aria-disabled', 'true')
-  statusEl.textContent = 'Finding your location…'
+  statusEl.textContent = tr('Finding your location…')
+  if (denied && has('geo-denial-remembered')) {
+    locationFailed()
+    return
+  }
   // Seeded bug: no error callback, so a denied permission leaves the spinner text forever
   navigator.geolocation.getCurrentPosition(
     (position) => void showNearest(position),
-    has('geo-denied-hangs') ? undefined : locationFailed,
+    has('geo-denied-hangs')
+      ? undefined
+      : (error) => {
+          if (error.code === error.PERMISSION_DENIED) denied = true
+          // Seeded bug: only a denied permission is handled; "position unavailable" leaves the spinner text
+          else if (has('geo-unavailable-ignored')) return
+          locationFailed()
+        },
     { timeout: 10_000 },
   )
 })

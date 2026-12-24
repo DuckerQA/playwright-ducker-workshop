@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import { bugs } from './bugs.ts'
 import type { Role, User } from './data.ts'
-import { strings, langFor } from './i18n.ts'
+import { strings, langFor, translator } from './i18n.ts'
 import { carts, findUser, sessions } from './store.ts'
 import { messagePage, type ViewContext } from './views/layout.ts'
 
@@ -30,11 +30,18 @@ export const body = (req: Request) => (req.body ?? {}) as Record<string, unknown
 
 export type SessionState = { state: 'none' } | { state: 'expired' } | { state: 'valid'; user: User; token: string }
 
-export function sessionOf(req: Request): SessionState {
-  const token = cookies(req).session
+// API clients (a mobile app, a test that injects the header) send the session token as a Bearer token
+function bearerToken(req: Request) {
+  if (bugs.has('bearer-ignored')) return undefined
+  const [scheme, token] = (req.headers.authorization ?? '').split(' ')
+  return scheme === 'Bearer' && token ? token : undefined
+}
+
+export function sessionOf(req: Request, { ignoreExpiry = false } = {}): SessionState {
+  const token = cookies(req).session ?? bearerToken(req)
   const session = token ? sessions.get(token) : undefined
   if (!session) return { state: 'none' }
-  if (session.expiresAt <= Date.now()) return { state: 'expired' }
+  if (session.expiresAt <= Date.now() && !ignoreExpiry) return { state: 'expired' }
   const user = findUser(session.userId)
   return user ? { state: 'valid', user, token: session.token } : { state: 'none' }
 }
@@ -52,8 +59,16 @@ export const peekCart = (req: Request) => carts.get(cookies(req).cart_id ?? '') 
 export const cartCount = (cart: Map<string, number>) => [...cart.values()].reduce((a, b) => a + b, 0)
 
 export function view(req: Request): ViewContext {
-  const lang = langFor(req)
-  return { bugs, user: currentUser(req), cartCount: cartCount(peekCart(req)), lang, t: strings[lang] }
+  const lang = langFor(req, cookies(req).lang)
+  return {
+    bugs,
+    user: currentUser(req),
+    cartCount: cartCount(peekCart(req)),
+    lang,
+    t: strings[lang],
+    tr: translator(lang),
+    path: req.originalUrl,
+  }
 }
 
 // Only same-site paths, never "//evil.com"
@@ -67,7 +82,7 @@ export function requirePage(...roles: Role[]) {
     const s = sessionOf(req)
     if (s.state !== 'valid') {
       const params = new URLSearchParams({ next: req.originalUrl })
-      if (s.state === 'expired') params.set('expired', '1')
+      if (s.state === 'expired' && !bugs.has('expiry-no-notice')) params.set('expired', '1')
       res.redirect(303, `/login?${params}`)
       return
     }
@@ -82,7 +97,8 @@ export function requirePage(...roles: Role[]) {
 
 export function requireApi(...roles: Role[]) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const s = sessionOf(req)
+    // Seeded bug: the session check endpoint forgets to look at the expiry
+    const s = sessionOf(req, { ignoreExpiry: bugs.has('me-ignores-expiry') && req.path === '/auth/me' })
     if (s.state === 'expired') {
       res.status(401).json({ error: 'Session expired' })
       return

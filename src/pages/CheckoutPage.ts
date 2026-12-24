@@ -17,6 +17,7 @@ export class CheckoutPage {
   readonly cardNumber: Locator
   readonly placeOrderButton: Locator
   readonly error: Locator
+  readonly deliveryEstimate: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -27,6 +28,7 @@ export class CheckoutPage {
     this.cardNumber = page.getByLabel('Card number')
     this.placeOrderButton = page.getByRole('button', { name: 'Place order' })
     this.error = page.getByRole('alert')
+    this.deliveryEstimate = page.getByTestId('delivery-estimate')
   }
 
   async goto() {
@@ -37,6 +39,10 @@ export class CheckoutPage {
     return this.page
       .getByRole('group', { name: 'Shipping method' })
       .getByRole('radio', { name: new RegExp(`^${method}`) })
+  }
+
+  async selectShipping(method: 'standard' | 'express') {
+    await this.shippingMethod(method === 'express' ? 'Express' : 'Standard').check()
   }
 
   async fillShipping(details: ShippingDetails) {

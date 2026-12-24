@@ -118,7 +118,14 @@ code {
 
 /* ---------- Ticker, header and footer ---------- */
 
+/* A whole-pixel height: screenshots hide the banner (tests/visual/screenshot.css), and a fractional height would
+   leave everything below it on a sub-pixel offset, so zero-tolerance screenshots failed for any seeded bug */
 .bug-banner {
+  box-sizing: border-box;
+  height: 40px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding: 0.5rem 1rem;
   background: var(--error-bg);
   color: var(--error);
@@ -216,12 +223,8 @@ main {
 }
 
 .logo-mark {
-  width: 2.4rem;
-  height: 2.4rem;
-  padding: 0.2rem;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--ink);
+  width: 2.6rem;
+  height: 2.6rem;
   transition: transform 0.2s ease;
 }
 
@@ -258,6 +261,83 @@ main {
 
 .nav-menu {
   display: contents;
+}
+
+/* Language menu: a <details> in the nav, the list drops down under the current flag */
+.lang-menu {
+  position: relative;
+}
+
+.lang-menu summary {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.lang-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.lang-menu summary::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0 0 0.1rem;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.lang-menu[open] summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(-135deg);
+}
+
+.lang-menu summary:hover,
+.lang-menu[open] summary {
+  border-color: var(--ink);
+  background: var(--duck-soft);
+}
+
+.lang-menu ul {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 20;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.35rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+
+.site-header nav .lang-menu a {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  border-radius: var(--radius);
+}
+
+.site-header nav .lang-menu a[aria-current] {
+  background: var(--duck);
+}
+
+.flag {
+  flex: none;
+  width: 1.3rem;
+  height: 0.87rem;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(23 21 15 / 0.25);
 }
 
 /* Mobile-only controls: the toggle (added by nav.js) and a cart link that stays visible when the menu is closed */
@@ -1147,6 +1227,18 @@ main > section {
     box-shadow: 0 6px 0 rgb(23 21 15 / 0.12);
   }
 
+  .site-header nav[data-menu='open'] .lang-menu summary {
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius);
+    font-size: 1.05rem;
+  }
+
+  .site-header nav[data-menu='open'] .lang-menu ul {
+    position: static;
+    margin-top: 0.35rem;
+    box-shadow: none;
+  }
+
   .site-header nav[data-menu='open'] .nav-menu > a,
   .site-header nav[data-menu='open'] .nav-menu button.link {
     justify-content: flex-start;
@@ -1882,4 +1974,28 @@ textarea:focus-visible {
 
 .table-wrap {
   overflow-x: auto;
+}
+
+/* ---------- Loading veil (deals) and long names (cart) ---------- */
+
+.deals-results {
+  position: relative;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  min-height: 12rem;
+  background: rgb(247 242 228 / 0.6);
+  cursor: progress;
+}
+
+/* One line, cut with an ellipsis: a long product name must not stretch the cart table */
+.cart-name {
+  display: block;
+  max-width: 16rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

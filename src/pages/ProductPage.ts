@@ -36,7 +36,7 @@ export class ProductPage {
     this.price = product.locator('.price')
     this.stock = product.getByTestId('stock')
     this.quantity = product.getByLabel('Quantity')
-    this.addToCartButton = product.getByRole('button', { name: strings.addToCart })
+    this.addToCartButton = product.getByRole('button', { name: strings.addToCart, exact: true })
     this.status = page.getByRole('status')
     this.wishlistToggle = product.getByRole('button', { name: /wishlist/ })
     this.reviews = page.getByRole('region', { name: 'Reviews' })

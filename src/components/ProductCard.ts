@@ -15,7 +15,7 @@ export class ProductCard {
     this.name = root.getByRole('heading')
     this.price = root.locator('.price')
     this.image = root.getByRole('img')
-    this.addToCartButton = root.getByRole('button', { name: strings.addToCart })
+    this.addToCartButton = root.getByRole('button', { name: strings.addToCart, exact: true })
     this.quickViewButton = root.getByRole('button', { name: /^Quick view/ })
     // Matches the card itself while it or anything inside it has focus: count 0 = focus is outside the card
     this.focusWithin = root.locator(':scope:focus-within')

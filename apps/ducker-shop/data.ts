@@ -73,12 +73,17 @@ export const discountCodes: Record<string, number> = { DUCK10: 0.1 }
 
 export const shippingMethods = { standard: 4.99, express: 9.99 } as const
 export type ShippingMethod = keyof typeof shippingMethods
+export const deliveryEstimates: Record<ShippingMethod, string> = {
+  standard: '3-5 business days',
+  express: 'Next day delivery',
+}
 export const FREE_SHIPPING_FROM = 50
 
 // Test cards, like a payment provider's sandbox
 export const declinedCards: Record<string, string> = {
   '4000000000000002': 'card_declined',
   '4000000000009995': 'insufficient_funds',
+  '4000000000000069': 'expired_card',
 }
 
 // Deals: 20% off, with live stock pushed over WebSocket

@@ -141,7 +141,7 @@ export interface OrderItem {
 export interface Order {
   id: string
   userId: string
-  status: 'confirmed'
+  status: 'pending' | 'confirmed'
   items: OrderItem[]
   currency: 'USD'
   shippingMethod: ShippingMethod
@@ -221,7 +221,8 @@ export function placeOrder(user: User, input: Record<string, unknown>): PlaceOrd
   const order: Order = {
     id: `DO-${randomUUID().slice(0, 8).toUpperCase()}`,
     userId: user.id,
-    status: 'confirmed',
+    // Seeded bug: the payment confirmation never updates the order
+    status: bugs.has('order-stays-pending') ? 'pending' : 'confirmed',
     items,
     currency: 'USD',
     shippingMethod,
@@ -261,16 +262,20 @@ export interface ExportJob {
 }
 
 export const exportJobs = perVisitor('exportJobs', () => new Map<string, ExportJob>())
+// Test hook state: users whose new export jobs wait until a test releases them (POST /api/test/exports/...)
+export const heldExportUsers = perVisitor('heldExportUsers', () => new Set<string>())
 
 export function createExport(user: User, format: ExportFormat) {
   const now = Date.now()
-  // 1.5 to 2.5 s: long enough that a test which doesn't wait properly fails
+  // 1.5 to 2.5 s: long enough that a test which doesn't wait properly fails.
+  // Seeded bug: the worker never picks up the job.
+  const held = heldExportUsers.has(user.id) || bugs.has('export-stuck')
   const job = {
     id: `EX-${randomUUID().slice(0, 8).toUpperCase()}`,
     userId: user.id,
     format,
     createdAt: now,
-    readyAt: now + 1500 + Math.random() * 1000,
+    readyAt: held ? Infinity : now + 1500 + Math.random() * 1000,
   }
   exportJobs.set(job.id, job)
   return job
@@ -290,12 +295,14 @@ export function exportStatus(job: ExportJob) {
 export function exportFile(job: ExportJob) {
   const rows = orders.filter((o) => o.userId === job.userId)
   const day = new Date(job.createdAt).toISOString().slice(0, 10)
-  if (job.format === 'csv') {
+  // Seeded bug: the PDF export hands out the CSV file under a .pdf name
+  if (job.format === 'csv' || bugs.has('pdf-export-not-pdf')) {
     const lines = [
       'order,date,total',
       ...(bugs.has('export-empty') ? [] : rows.map((o) => `${o.id},${o.createdAt.slice(0, 10)},${o.total.toFixed(2)}`)),
     ]
-    return { filename: `orders-${day}.csv`, type: 'text/csv', body: Buffer.from(`${lines.join('\n')}\n`) }
+    const filename = job.format === 'pdf' ? `orders-${day}.pdf` : `orders-${day}.csv`
+    return { filename, type: 'text/csv', body: Buffer.from(`${lines.join('\n')}\n`) }
   }
   return {
     filename: `orders-${day}.pdf`,

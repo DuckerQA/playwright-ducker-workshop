@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect, type Locator } from '@fixtures'
 import { contrastRatio } from '@utils/contrast'
 
@@ -24,12 +25,30 @@ test.describe('Colour contrast', { tag: '@a11y' }, () => {
     expect(contrastRatio('rgb(255, 255, 255)', 'rgb(255, 255, 255)')).toBe(1)
   })
 
-  test('AAA (1.4.6): product descriptions reach 7:1', async ({ homePage }) => {
-    await homePage.goto()
-    const description = homePage.product('Debug Duck').root.getByText('Listens while you explain the bug.')
-    const { color, background } = await colours(description)
+  test('AA (1.4.3): the product page passes the axe contrast rule', async ({ page, productPage }) => {
+    await productPage.goto('debug')
 
-    expect(contrastRatio(color, background), `${color} on ${background}`).toBeGreaterThanOrEqual(7)
+    const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+
+    // axe could not decide these (gradients, images): they don't fail the test, so a human sees them in the report
+    await test.info().attach('contrast-needs-review.json', {
+      body: JSON.stringify(results.incomplete, null, 2),
+      contentType: 'application/json',
+    })
+    expect(results.violations).toEqual([])
+  })
+
+  // color-contrast-enhanced (AAA) is off by default: naming it in withRules switches it on
+  test('AAA (1.4.6): product cards pass the axe enhanced contrast rule', async ({ page, homePage }) => {
+    await homePage.goto()
+
+    // Scoped to the cards: the hero's decorative stamp is AA, not AAA, and that's a design decision
+    const results = await new AxeBuilder({ page })
+      .include('.product-grid')
+      .withRules(['color-contrast', 'color-contrast-enhanced'])
+      .analyze()
+
+    expect(results.violations).toEqual([])
   })
 
   // axe checks the resting state only. Hover, focus and active states need their own check.

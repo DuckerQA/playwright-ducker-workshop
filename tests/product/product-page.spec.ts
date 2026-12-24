@@ -46,6 +46,13 @@ test.describe('Product page', () => {
     await expect(card.root).toHaveCSS('outline-style', 'solid')
   })
 
+  test("the photo is this product's photo", async ({ page, productPage }) => {
+    await productPage.goto('debug')
+
+    // getByAltText finds the image by what it says it shows; the src says what it actually shows
+    await expect(page.getByAltText('Debug Duck')).toHaveAttribute('src', '/img/debug')
+  })
+
   test('the quantity picked on the page goes to the cart', async ({ productPage }) => {
     await productPage.goto('classic')
     await productPage.addToCart(3)

@@ -7,7 +7,9 @@ import {
   createUser,
   deleteUser,
   emailExists,
+  exportJobs,
   filterUsers,
+  heldExportUsers,
   findUser,
   orders,
   placeOrder,
@@ -67,7 +69,7 @@ api.post('/auth/login', (req, res) => {
     res.status(401).json({ error: 'Two-factor code required', code: 'totp_required' })
     return
   }
-  setSessionCookie(res, createSession(user).token)
+  if (!bugs.has('login-200-no-session')) setSessionCookie(res, createSession(user).token)
   res.json(publicUser(user))
 })
 
@@ -81,6 +83,18 @@ api.post('/auth/logout', (req, res) => {
 
 api.get('/auth/me', requireApi(), (_req, res) => {
   res.json(publicUser(userOf(res)))
+})
+
+// Token login for clients that keep the session in localStorage (the /app page): no cookie, the token is in the body
+api.post('/auth/token', (req, res) => {
+  const user = users.find((u) => u.email === field(req, 'email') && u.password === field(req, 'password'))
+  if (!user || user.status !== 'active' || user.totpSecret) {
+    res.status(401).json({ error: 'Invalid email or password' })
+    return
+  }
+  const session = createSession(user)
+  if (bugs.has('token-dead-on-arrival')) session.expiresAt = Date.now() - 1
+  res.json({ accessToken: session.token })
 })
 
 // --- Cart ---
@@ -216,6 +230,23 @@ if (process.env.TEST_HOOKS !== '0') {
       return
     }
     session.expiresAt = Date.now() - 1
+    res.sendStatus(204)
+  })
+
+  // Hold the logged-in user's next export jobs in "processing" until the test releases them: no real timer to race
+  api.post('/test/exports/hold', requireApi(), (_req, res) => {
+    heldExportUsers.add(userOf(res).id)
+    res.sendStatus(204)
+  })
+
+  api.post('/test/exports/:id/release', requireApi(), (req, res) => {
+    const job = exportJobs.get(String(req.params.id))
+    if (!job || job.userId !== userOf(res).id) {
+      res.status(404).json({ error: 'Export not found' })
+      return
+    }
+    heldExportUsers.delete(job.userId)
+    job.readyAt = Date.now()
     res.sendStatus(204)
   })
 }
