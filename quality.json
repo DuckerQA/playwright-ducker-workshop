@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-23T13:23:17.162Z",
+  "generatedAt": "2026-12-25T13:12:05.313Z",
   "commit": "31288e4",
-  "trigger": "push",
-  "runUrl": "https://github.com/DuckerQA/playwright-ducker-workshop/actions/runs/51340889760",
+  "trigger": "schedule",
+  "runUrl": "https://github.com/DuckerQA/playwright-ducker-workshop/actions/runs/51789108282",
   "playwright": "1.65.2",
   "tests": {
     "total": 238,
@@ -10,7 +10,7 @@
     "failed": 0,
     "flaky": 0,
     "skipped": 0,
-    "durationMs": 58442
+    "durationMs": 51722
   },
   "faultInjection": {
     "caught": 60,
